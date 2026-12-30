@@ -1130,6 +1130,162 @@ window.copyAndGoReview = function(){
   };
 })();
 </script>
+<script>
+(function(){
+  const IG_USER = "YOUR_INSTAGRAM_USERNAME"; // Ganti dengan username Instagram Anda (tanpa @)
+  const TT_USER = ""; // Opsional: username TikTok tanpa @, atau biarkan ""
+
+  const nav = document.querySelector("header nav");
+  if(nav && !document.getElementById("t-rev")){
+    const btn = document.createElement("button");
+    btn.id = "t-rev";
+    btn.textContent = "Review";
+    btn.onclick = () => tab("rev");
+    nav.appendChild(btn);
+  }
+
+  const main = document.querySelector("main");
+  let secRev = document.getElementById("s-rev");
+  if(main && !secRev){
+    secRev = document.createElement("div");
+    secRev.id = "s-rev";
+    secRev.className = "sec";
+    main.appendChild(secRev);
+  }
+
+  document.querySelectorAll("#reviewBox").forEach(e => e.remove());
+
+  const revBox = document.createElement("div");
+  revBox.id = "reviewBox";
+  revBox.className = "st-box";
+  revBox.style.cssText = "margin-top:4px;background:#fff";
+  revBox.innerHTML = `
+    <h3 style="margin:0 0 6px;font-size:13px;color:#18181b">⭐ Kritik, Saran &amp; Review — Pemuda</h3>
+    <p style="margin:0 0 8px;font-size:12px;color:#52525b">Pilih tenant yang ingin Anda beri penilaian:</p>
+    <select id="revTarget" onchange="updateRevTarget()">
+      <option value="[CAFE]">Cafe &amp; Drinks (Pemuda Cafe)</option>
+      <option value="[STALL-1]">Kiosk 1 — Diety Grill</option>
+      <option value="[STALL-2]">Kiosk 2 — Sego Sambal Ghania</option>
+      <option value="[STALL-3]">Kiosk 3 — Kulina</option>
+      <option value="[STALL-4]">Kiosk 4 — Ayam Rempah Saraya</option>
+    </select>
+    <p style="margin:4px 0 6px;font-size:12px;color:#52525b">Beri rating pengalaman Anda hari ini:</p>
+    <div id="starRow" style="display:flex;gap:8px;font-size:28px;cursor:pointer;margin-bottom:8px">
+      <span onclick="setRating(1)">☆</span>
+      <span onclick="setRating(2)">☆</span>
+      <span onclick="setRating(3)">☆</span>
+      <span onclick="setRating(4)">☆</span>
+      <span onclick="setRating(5)">☆</span>
+    </div>
+    <input id="revName" placeholder="Nama Anda (Opsional)">
+    <textarea id="revText" rows="3" placeholder="Tulis komentar, saran, atau menu favorit Anda..."></textarea>
+    <label style="font-size:12px;font-weight:600;color:#52525b;display:block;margin-top:4px">📸 Foto Makanan / Suasana (Opsional):</label>
+    <input type="file" id="revPhotoInput" accept="image/*" style="font-size:12px;width:100%;margin-bottom:8px">
+    <button id="revSendBtn" class="wa" onclick="submitReview()">Kirim Masukan ke Cafe &amp; Drinks (WA)</button>
+    <div id="socialShareBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;text-align:center">
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">
+        Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📍 Copy Teks &amp; Buka Google Review
+        </button>
+        <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📸 Copy Teks &amp; Tag Instagram (@${IG_USER})
+        </button>
+        ${TT_USER ? `<button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">🎵 Copy Teks &amp; Buka TikTok (@${TT_USER})</button>` : ""}
+      </div>
+    </div>
+  `;
+  if(secRev) secRev.appendChild(revBox);
+
+  window.CURRENT_RATING = 0;
+
+  window.updateRevTarget = function(){
+    const st = el("revTarget") ? el("revTarget").value : "[CAFE]";
+    const info = PHONES[st] || PHONES["[CAFE]"];
+    if(el("revSendBtn")){
+      el("revSendBtn").textContent = window.CURRENT_RATING >= 4
+        ? "Kirim ke " + info.l + " & Lanjut Review Publik"
+        : "Kirim Masukan ke " + info.l + " (WA)";
+    }
+  };
+
+  window.setRating = function(n){
+    window.CURRENT_RATING = n;
+    el("starRow").querySelectorAll("span").forEach((s, i) => {
+      s.textContent = i < n ? "★" : "☆";
+      s.style.color = i < n ? "#f59e0b" : "#a1a1aa";
+    });
+    el("socialShareBox").style.display = n >= 4 ? "block" : "none";
+    if(n >= 4) el("pickedStarCount").textContent = n;
+    updateRevTarget();
+  };
+
+  window.submitReview = async function(){
+    if(!window.CURRENT_RATING) return alert("Silakan pilih bintang 1–5 terlebih dahulu.");
+    const st = el("revTarget") ? el("revTarget").value : "[CAFE]";
+    const info = PHONES[st] || PHONES["[CAFE]"];
+    const name = el("revName").value.trim() || "Tamu";
+    const text = el("revText").value.trim();
+    const tbl = el("tbl") ? el("tbl").value.trim() : "";
+    const photoFile = el("revPhotoInput") && el("revPhotoInput").files[0];
+
+    if(!text && window.CURRENT_RATING <= 3) return alert("Mohon tulis masukan Anda agar kami bisa segera memperbaikinya.");
+
+    let photoLink = "";
+    if(photoFile && typeof uploadReceipt === "function"){
+      const btn = el("revSendBtn");
+      const oldTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Mengunggah foto...";
+      photoLink = await uploadReceipt(photoFile, "REV_" + name);
+      btn.disabled = false;
+      btn.textContent = oldTxt;
+    }
+
+    const tag = window.CURRENT_RATING >= 4 ? "[PUBLIC REVIEW / POSITIVE]" : "[URGENT FEEDBACK — NEED FOLLOW UP]";
+    const msg = [
+      tag + " — " + info.l,
+      "Rating: " + "⭐".repeat(window.CURRENT_RATING) + " (" + window.CURRENT_RATING + "/5)",
+      "Nama: " + name + (tbl ? " (" + tbl + ")" : ""),
+      text ? "Komentar: " + text : "",
+      photoLink ? "Foto Review: " + photoLink : ""
+    ].filter(Boolean).join("\n");
+
+    window.open("https:" + SL + SL + "wa." + "me" + SL + info.n + "?text=" + encodeURIComponent(msg), "_blank");
+  };
+
+  window.copyAndGo = async function(platform){
+    const st = el("revTarget") ? el("revTarget").value : "[CAFE]";
+    const info = PHONES[st] || PHONES["[CAFE]"];
+    const rawTx = el("revText") ? el("revText").value.trim() : "";
+    const formattedTx = rawTx ? `${rawTx} (${info.l} - Pemuda Cafe & Eatery)` : `Tempat nyaman dan makanan enak di ${info.l} - Pemuda Cafe & Eatery!`;
+
+    if(navigator.clipboard){
+      try {
+        await navigator.clipboard.writeText(formattedTx);
+        alert("✅ Teks review sudah di-copy!\n\nSilakan tempel (Paste) di kolom ulasan setelah halaman terbuka.");
+      } catch(e) {}
+    }
+
+    if(platform === "google"){
+      window.location.href = "https:" + SL + SL + "share.google" + SL + "mo9LWvPgA5UTsBc0y";
+    }else if(platform === "ig"){
+      window.location.href = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL;
+    }else if(platform === "tt" && TT_USER){
+      window.location.href = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER;
+    }
+  };
+
+  window.tab = function(k){
+    ["cafe","food","bean","res","rev"].forEach(x => {
+      if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
+      if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
+    });
+  };
+})();
+</script>
 
 </body>
 </html>
