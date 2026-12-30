@@ -149,15 +149,15 @@ const Kiosks=[
   ["[STALL-4]","Kiosk 4 — Side Menu",[["s45","Roasted Mix Vegetables",15000],["s46","Roasted Potato",10000],["s47","Sop Ayam Rempah",15000],["s48","Nasi Kukus Ayam",18000],["s49","Repela Ati",4000],["s50","Tempe Goreng",1500],["s51","Tahu Goreng",1500],["s52","Nasi Putih",5000],["s53","Sambal",4000]]],
   ["[STALL-4]","Kiosk 4 — Special Menu (Ayam Ekoran)",[["s54","Ayam Panggang Rempah Eropa (1 Ekor)",80000],["s55","Ayam Panggang Rempah Oriental (1 Ekor)",70000],["s56","Ayam Goreng Rempah Indonesia (1 Ekor)",65000]]]
 ];
-1UGQg4O7ez4AQBQAyB0z5--TyIwK58RUePE-dCc47ocA
+
 const SL=String.fromCharCode(47);
 const MENU_SHEETS=[
   {id:"1IQebJvJxJp4zAF-rrZ-NgDOPsQwnEFAp0sVNRqfgleA",gids:["460983401","12344707","774039031","1963915543","2095217344"]},
   {id:"18mzw_hKEUZkkFURzcbqhYUPI4y7nnZ_VMZ6tM0U1j30",gids:["0"]},
   {id:"1UGQg4O7ez4AQBQAyB0z5--TyIwK58RUePE-dCc47ocA",gids:["0"]},
+  {id:"1La2uE78wc_qWJXrYSq74joWi1gjfSt5PxFH3uSZm7VA",gids:["0"]},
   {id:"1aatDOTObo_oGmiZinYTpQgIfG3flxayAj0WXzcP8Oyo",gids:["0"]},
   {id:"1fn-y7xkSCTdPk5xXIMnhWJbvYheFMOLLqO6G17rwmmM",gids:["0"]}
-
 ];
 const RES_SHEET_ID="119-e2E8s5tRIfsY5pEIXPAyZhxYTsZIwv3NHktFsRkQ";
 const DEPLOY_ID="AKfycbwFg3K7DCQxegVJK5Cdv_UftjLY1whvkna6xxNpvEAwKyN5PB9PoeEO-fzFVRpUieT75w";
@@ -812,6 +812,322 @@ applyLang();syncSoldOut();syncReservations();
   };
 
   syncSoldOut();
+})();
+</script>
+<script>
+(function(){
+  document.querySelectorAll("#reviewBox").forEach((el, idx) => {
+    if (idx > 0 || el.parentElement !== document.body) el.remove();
+  });
+
+  if (!document.getElementById("reviewBox")) {
+    const wrap = document.createElement("div");
+    wrap.style.cssText = "max-width:480px;margin:20px auto 0;padding:0 14px;clear:both;position:relative;z-index:1";
+    wrap.innerHTML = `
+      <div id="reviewBox" class="st-box" style="background:#fff">
+        <h3 style="margin:0 0 6px;font-size:13px;color:#18181b">⭐ Kritik, Saran &amp; Review — Pemuda</h3>
+        <p style="margin:0 0 8px;font-size:12px;color:#52525b">Beri rating pengalaman Anda hari ini:</p>
+        <div id="starRow" style="display:flex;gap:8px;font-size:28px;cursor:pointer;margin-bottom:8px">
+          <span onclick="setRating(1)">☆</span>
+          <span onclick="setRating(2)">☆</span>
+          <span onclick="setRating(3)">☆</span>
+          <span onclick="setRating(4)">☆</span>
+          <span onclick="setRating(5)">☆</span>
+        </div>
+        <input id="revName" placeholder="Nama Anda (Opsional)">
+        <textarea id="revText" rows="3" placeholder="Tulis komentar, saran, atau menu favorit Anda..."></textarea>
+        <button id="revSendBtn" class="wa" onclick="submitReview()">Kirim Masukan via WhatsApp</button>
+        <div id="socialShareBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;text-align:center">
+          <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:6px">
+            Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+          </div>
+          <button onclick="copyAndGoReview()" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+            📋 Copy Teks &amp; Buka Google Review
+          </button>
+          <div style="font-size:11px;color:#047857;margin-top:6px">
+            Teks komentar Anda otomatis ter-copy, tinggal tempel (Paste) di halaman review!
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(wrap);
+  }
+})();
+</script>
+<!--<script>
+window.copyAndGoReview = function(){
+  const tx = el("revText") ? el("revText").value.trim() : "";
+  if(tx && navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+  const mapUrl = "https:" + SL + SL + "www." + "google.com" + SL + "maps" + SL + "search" + SL + "?api=1&query=" + encodeURIComponent("Pemuda Cafe & Eatery Purwokerto");
+  window.location.href = mapUrl;
+};
+</script>-->
+<script>
+window.copyAndGoReview = function(){
+  const tx = el("revText") ? el("revText").value.trim() : "";
+  if(tx && navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+  window.location.href = "https:" + SL + SL + "share.google" + SL + "mo9LWvPgA5UTsBc0y";
+};
+</script>
+<script>
+(function(){
+  const IG_USER = "YOUR_INSTAGRAM_USERNAME"; // Ganti dengan username Instagram Anda (tanpa @)
+  const TT_USER = ""; // Opsional: username TikTok tanpa @, atau biarkan ""
+
+  // 1. Tambah tombol tab "Review" setelah "Reservasi"
+  const nav = document.querySelector("header nav");
+  if(nav && !document.getElementById("t-rev")){
+    const btn = document.createElement("button");
+    btn.id = "t-rev";
+    btn.textContent = "Review";
+    btn.onclick = () => tab("rev");
+    nav.appendChild(btn);
+  }
+
+  // 2. Buat section khusus #s-rev di dalam <main>
+  const main = document.querySelector("main");
+  let secRev = document.getElementById("s-rev");
+  if(main && !secRev){
+    secRev = document.createElement("div");
+    secRev.id = "s-rev";
+    secRev.className = "sec";
+    main.appendChild(secRev);
+  }
+
+  // 3. Pindahkan #reviewBox ke dalam tab #s-rev agar tidak muncul di bawah menu
+  const revBox = document.getElementById("reviewBox");
+  if(secRev && revBox){
+    revBox.style.display = "block";
+    revBox.style.marginTop = "4px";
+    secRev.appendChild(revBox);
+  }
+
+  // 4. Update tombol share Google Review & Instagram di dalam #socialShareBox
+  const shareBox = document.getElementById("socialShareBox");
+  if(shareBox){
+    let btns = `
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">
+        Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📍 Copy Teks &amp; Buka Google Review
+        </button>
+        <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📸 Copy Teks &amp; Tag Instagram (@${IG_USER})
+        </button>
+    `;
+    if(TT_USER){
+      btns += `
+        <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          🎵 Copy Teks &amp; Buka TikTok (@${TT_USER})
+        </button>
+      `;
+    }
+    btns += `</div>`;
+    shareBox.innerHTML = btns;
+  }
+
+  // 5. Override fungsi tab() & toggleLang() agar mendukung tab "rev"
+  const origTab = window.tab;
+  window.tab = function(k){
+    ["cafe","food","bean","res","rev"].forEach(x => {
+      if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
+      if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
+    });
+  };
+
+  const origToggleLang = window.toggleLang;
+  window.toggleLang = function(){
+    if(origToggleLang) origToggleLang();
+    if(el("t-rev")) el("t-rev").textContent = (LANG === "en") ? "Review" : "Review";
+  };
+
+  window.copyAndGo = function(platform){
+    const tx = el("revText") ? el("revText").value.trim() : "";
+    if(tx && navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+    if(platform === "google"){
+      window.location.href = "https:" + SL + SL + "share.google" + SL + "mo9LWvPgA5UTsBc0y";
+    }else if(platform === "ig"){
+      window.location.href = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL;
+    }else if(platform === "tt" && TT_USER){
+      window.location.href = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER;
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  const IG_USER = "YOUR_INSTAGRAM_USERNAME"; // Ganti dengan username Instagram Anda (tanpa @)
+  const TT_USER = ""; // Opsional: username TikTok tanpa @, atau biarkan ""
+
+  // 1. Tambah tombol tab "Review" setelah "Reservasi"
+  const nav = document.querySelector("header nav");
+  if(nav && !document.getElementById("t-rev")){
+    const btn = document.createElement("button");
+    btn.id = "t-rev";
+    btn.textContent = "Review";
+    btn.onclick = () => tab("rev");
+    nav.appendChild(btn);
+  }
+
+  // 2. Buat section khusus #s-rev di dalam <main>
+  const main = document.querySelector("main");
+  let secRev = document.getElementById("s-rev");
+  if(main && !secRev){
+    secRev = document.createElement("div");
+    secRev.id = "s-rev";
+    secRev.className = "sec";
+    main.appendChild(secRev);
+  }
+
+  // 3. Pindahkan #reviewBox ke dalam tab #s-rev agar tidak muncul di bawah menu
+  const revBox = document.getElementById("reviewBox");
+  if(secRev && revBox){
+    revBox.style.display = "block";
+    revBox.style.marginTop = "4px";
+    secRev.appendChild(revBox);
+  }
+
+  // 4. Update tombol share Google Review & Instagram di dalam #socialShareBox
+  const shareBox = document.getElementById("socialShareBox");
+  if(shareBox){
+    let btns = `
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">
+        Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📍 Copy Teks &amp; Buka Google Review
+        </button>
+        <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📸 Copy Teks &amp; Tag Instagram (@${IG_USER})
+        </button>
+    `;
+    if(TT_USER){
+      btns += `
+        <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          🎵 Copy Teks &amp; Buka TikTok (@${TT_USER})
+        </button>
+      `;
+    }
+    btns += `</div>`;
+    shareBox.innerHTML = btns;
+  }
+
+  // 5. Override fungsi tab() & toggleLang() agar mendukung tab "rev"
+  const origTab = window.tab;
+  window.tab = function(k){
+    ["cafe","food","bean","res","rev"].forEach(x => {
+      if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
+      if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
+    });
+  };
+
+  const origToggleLang = window.toggleLang;
+  window.toggleLang = function(){
+    if(origToggleLang) origToggleLang();
+    if(el("t-rev")) el("t-rev").textContent = (LANG === "en") ? "Review" : "Review";
+  };
+
+  window.copyAndGo = function(platform){
+    const tx = el("revText") ? el("revText").value.trim() : "";
+    if(tx && navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+    if(platform === "google"){
+      window.location.href = "https:" + SL + SL + "share.google" + SL + "mo9LWvPgA5UTsBc0y";
+    }else if(platform === "ig"){
+      window.location.href = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL;
+    }else if(platform === "tt" && TT_USER){
+      window.location.href = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER;
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  const IG_USER = "YOUR_INSTAGRAM_USERNAME"; // Ganti dengan username Instagram Anda (tanpa @)
+  const TT_USER = ""; // Opsional: username TikTok tanpa @, atau biarkan ""
+
+  // 1. Tambah tombol tab "Review" setelah "Reservasi"
+  const nav = document.querySelector("header nav");
+  if(nav && !document.getElementById("t-rev")){
+    const btn = document.createElement("button");
+    btn.id = "t-rev";
+    btn.textContent = "Review";
+    btn.onclick = () => tab("rev");
+    nav.appendChild(btn);
+  }
+
+  // 2. Buat section khusus #s-rev di dalam <main>
+  const main = document.querySelector("main");
+  let secRev = document.getElementById("s-rev");
+  if(main && !secRev){
+    secRev = document.createElement("div");
+    secRev.id = "s-rev";
+    secRev.className = "sec";
+    main.appendChild(secRev);
+  }
+
+  // 3. Pindahkan #reviewBox ke dalam tab #s-rev agar tidak muncul di bawah menu
+  const revBox = document.getElementById("reviewBox");
+  if(secRev && revBox){
+    revBox.style.display = "block";
+    revBox.style.marginTop = "4px";
+    secRev.appendChild(revBox);
+  }
+
+  // 4. Update tombol share Google Review & Instagram di dalam #socialShareBox
+  const shareBox = document.getElementById("socialShareBox");
+  if(shareBox){
+    let btns = `
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">
+        Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📍 Copy Teks &amp; Buka Google Review
+        </button>
+        <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          📸 Copy Teks &amp; Tag Instagram (@${IG_USER})
+        </button>
+    `;
+    if(TT_USER){
+      btns += `
+        <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+          🎵 Copy Teks &amp; Buka TikTok (@${TT_USER})
+        </button>
+      `;
+    }
+    btns += `</div>`;
+    shareBox.innerHTML = btns;
+  }
+
+  // 5. Override fungsi tab() & toggleLang() agar mendukung tab "rev"
+  const origTab = window.tab;
+  window.tab = function(k){
+    ["cafe","food","bean","res","rev"].forEach(x => {
+      if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
+      if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
+    });
+  };
+
+  const origToggleLang = window.toggleLang;
+  window.toggleLang = function(){
+    if(origToggleLang) origToggleLang();
+    if(el("t-rev")) el("t-rev").textContent = (LANG === "en") ? "Review" : "Review";
+  };
+
+  window.copyAndGo = function(platform){
+    const tx = el("revText") ? el("revText").value.trim() : "";
+    if(tx && navigator.clipboard) navigator.clipboard.writeText(tx).catch(()=>{});
+    if(platform === "google"){
+      window.location.href = "https:" + SL + SL + "share.google" + SL + "mo9LWvPgA5UTsBc0y";
+    }else if(platform === "ig"){
+      window.location.href = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL;
+    }else if(platform === "tt" && TT_USER){
+      window.location.href = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER;
+    }
+  };
 })();
 </script>
 
