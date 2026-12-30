@@ -1,0 +1,63 @@
+id,name,status
+a0,Cheese Cake & Coffee (Americano),available
+a02,Strawberry CheeseCake (Americano),available
+a03,Blueberry CheeseCake (Americano),available
+a04,Chocolate CheeseCake (Americano),available
+a05,Lemon CheeseCake (Americano),available
+a06,Oreo CheeseCake (Americano),available
+a07,Cheese Cake & Coffee (Cappucino),available
+a08,Strawberry CheeseCake (Cappucino),available
+a09,Blueberry CheeseCake (Cappucino),available
+a010,Chocolate CheeseCake (Cappucino),available
+a011,Lemon CheeseCake (Cappucino),available
+a012,Oreo CheeseCake (Cappucino),available
+c1,Expresso,available
+c2,Americano,available
+c3,Latte,available
+c4,Cappucino,available
+c5,Brown Sugar Latte,available
+c6,Vanilla Latte,available
+c7,Banana Foam Coffee,available
+c8,Berry Cloud Presso,available
+c9,Tropical Cloud Latte,available
+c10,Vanilla Latte (2),available
+c11,Banana Foam Coffee (2),available
+c12,Berry Cloud Presso (2),available
+c13,Tropical Cloud,available
+c14,Orange Fizz Presso,available
+c15,Mont Blanc,available
+c16,Vietnam Drip,available
+c17,Pour Over,available
+c18,Japanese,available
+c19,Aeropress,available
+c20,Pure Chocolate,available
+c21,Choco Banana,available
+c22,Matcha Latte,available
+c23,Matcha Berry,available
+c24,Chocoberry Foam,available
+c25,Black Tea,available
+c26,Lychee Tea,available
+c27,Lemon Tea,available
+c28,Peach Tea,available
+c29,Coconut Tea,available
+c30,Strawberry Mojito,available
+c31,Citrus Pop,available
+c32,Lychee Breeze,available
+c33,Tropical Lime,available
+c34,Jus Mangga,available
+c35,Jus Strawberry,available
+c36,Jus Alpukat,available
+c37,Jus Jeruk Peras,available
+c38,Jus Jambu Merah,available
+c39,Jus Buah Naga,available
+c40,Jus Semangka,available
+c41,Sop Buah,available
+c42,Es Teler,available
+c43,Es Suret,available
+c44,Es Durian,available
+c45,Mineral Water,available
+a2,Strawberry CheeseCake,available
+a3,Lemon CheeseCake,available
+a4,Chocolate CheeseCake,available
+a5,Blueberry CheeseCake,available
+a6,Oreo CheeseCake,available

@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pemuda App</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:#f5f5f4;color:#18181b;padding-bottom:30px}
+header{position:sticky;top:0;background:#18181b;color:#fff;padding:12px;z-index:30}
+nav{display:flex;gap:6px;margin-top:10px}
+nav button{flex:1;padding:10px 6px;border:0;border-radius:8px;background:#27272a;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}
+nav button.active{background:#f59e0b;color:#18181b}
+main{max-width:480px;margin:0 auto;padding:14px}
+.sec{display:none}.sec.active{display:block}
+h3{font-size:12px;text-transform:uppercase;color:#71717a;margin:14px 0 8px}
+.card{background:#fff;border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.info{flex:1;min-width:0;word-break:break-word}
+.btn{background:#18181b;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-weight:700;cursor:pointer}
+.card.sold-out{opacity:.55;background:#fafaf9}
+.card.sold-out .btn{background:#a1a1aa;cursor:not-allowed}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.pills button{padding:7px 12px;border:1px solid #d6d3d1;border-radius:99px;background:#fff;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+.pills button.active{background:#18181b;color:#fff}
+#bar{display:none;margin-top:10px}
+#bar button{width:100%;display:flex;justify-content:space-between;align-items:center;background:#059669;color:#fff;border:0;border-radius:10px;padding:11px 14px;font-weight:800;font-size:14px;cursor:pointer}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;z-index:40}
+.sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px;max-height:88vh;overflow-y:auto}
+input,select,textarea{width:100%;padding:9px;margin:6px 0 10px;border:1px solid #d6d3d1;border-radius:8px;font-size:14px;font-family:inherit}
+.wa{width:100%;padding:12px;border:0;border-radius:10px;background:#059669;color:#fff;font-weight:800;margin-top:8px;cursor:pointer}
+.st-box{background:#fafaf9;border:1px solid #e7e5e4;border-radius:12px;padding:12px;margin-bottom:12px}
+.pay-box{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:12px;margin:10px 0;text-align:center}
+.tenant-qr{background:#fff;border:1px dashed #d6d3d1;border-radius:10px;padding:10px;margin-top:10px;text-align:center}
+.tenant-qr img{width:180px;height:180px;object-fit:contain;display:block;margin:6px auto;border-radius:6px;cursor:pointer}
+#qrZoom{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:60;padding:20px;color:#fff;text-align:center}
+#qrZoom img{max-width:280px;width:100%;background:#fff;padding:10px;border-radius:12px;margin:12px 0}
+</style>
+</head>
+<body>
+<header>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div><strong>PEMUDA APP</strong>
+      <span id="badge" style="color:#fbbf24;margin-left:8px"></span>
+    </div>
+    <button id="langBtn" onclick="toggleLang()" style="background:#27272a;color:#fbbf24;border:1px solid #3f3f46;border-radius:6px;padding:4px 10px;font-size:12px;font-weight:800;cursor:pointer">
+      🇮🇩 ID | Switch to EN
+    </button>
+  </div>
+  <nav>
+    <button id="t-cafe" class="active" onclick="tab('cafe')">Cafe</button>
+    <button id="t-food" onclick="tab('food')">Kiosks</button>
+    <button id="t-bean" onclick="tab('bean')" style="display:none">Beans</button>
+    <button id="t-res" onclick="tab('res')">Reservasi</button>
+  </nav>
+  <div id="bar">
+    <button onclick="modal(1)">
+      <span id="summary">0 items</span><span>Checkout →</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div id="s-cafe" class="sec active"></div>
+  <div id="s-food" class="sec"></div>
+  <div id="s-bean" class="sec"></div>
+  <div id="s-res" class="sec"></div>
+</main>
+
+<div id="modal" onclick="if(event.target===this)modal(0)">
+  <div class="sheet">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+      <strong>Checkout &amp; Payment</strong>
+      <button onclick="modal(0)" style="border:0;border-radius:50%;width:28px;height:28px;font-weight:800">X</button>
+    </div>
+    <label>Table / Name *</label><input id="tbl" placeholder="Table 04">
+    <label>Payment Method</label>
+    <select id="payMethod" onchange="togglePay();updatePaymentGate()">
+      <option value="QRIS">QRIS (Scan / Screenshot)</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+      <option value="Cash at Counter">Cash at Counter</option>
+    </select>
+    <label>Notes</label><input id="notes" placeholder="Less ice, extra sambal">
+
+    <div id="paymentGateBox" style="margin:10px 0;padding:10px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#18181b">
+      <div id="gatePrompt" style="font-size:12px;font-weight:700;color:#92400e;margin-bottom:6px">
+        1. Bayar sesuai total di bawah, lalu unggah bukti bayar untuk membuka tombol WhatsApp:
+      </div>
+      <input type="file" id="receiptInput" accept="image/*" onchange="updatePaymentGate()" style="font-size:12px;width:100%;margin-bottom:6px">
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin:0">
+        <input type="checkbox" id="paidConfirmCheck" onchange="updatePaymentGate()" style="width:auto;margin:0">
+        Saya sudah transfer / scan QRIS sesuai nominal
+      </label>
+    </div>
+
+    <div id="waLockedNotice" style="margin:8px 0;padding:10px;border-radius:8px;background:#f3f4f6;color:#52525b;font-size:12px;text-align:center;font-weight:600">
+      🔒 Upload bukti pembayaran &amp; centang konfirmasi di atas untuk memunculkan tombol WhatsApp
+    </div>
+
+    <div id="stList"></div>
+  </div>
+</div>
+
+<div id="qrZoom" onclick="if(event.target===this)this.style.display='none'">
+  <div id="qrZoomTitle" style="font-weight:800;font-size:15px"></div>
+  <img id="qrZoomImg" alt="QRIS">
+  <div style="font-size:12px;color:#d6d3d1;margin-bottom:12px">Tekan lama gambar untuk simpan, atau screenshot</div>
+  <button onclick="el('qrZoom').style.display='none'" style="padding:10px 24px;border:0;border-radius:8px;background:#f59e0b;color:#18181b;font-weight:800">Tutup</button>
+</div>
+
+<script>
+window.onerror = function(msg, url, line) {
+  alert("Error: " + msg + "\nLine: " + line);
+};
+
+const PHONES={
+  "[CAFE]":{l:"Cafe & Drinks",n:"6285181882042",qr:"qris.jpg",bank:{b:"CIMB Niaga",acc:"703838606400",name:"GABRIEL JASON FRANCESCO"}},
+  "[STALL-1]":{l:"Kiosk 1 — Diety Grill",n:"628111049100",qr:"",bank:null},
+  "[STALL-2]":{l:"Kiosk 2 — Sego Sambal Ghania",n:"6287713770065",qr:"qris-stall2.jpg",bank:null},
+  "[STALL-3]":{l:"Kiosk 3 — Kulina",n:"628561919246",qr:"kulinaqris.jpg",bank:null},
+  "[STALL-4]":{l:"Kiosk 4 — Ayam Rempah Saraya",n:"62895347402796",qr:"qris-stall4.jpg",bank:null},
+  "[ROASTERY]":{l:"Roastery",n:"628112604116",qr:"qris-roastery.jpg",bank:{b:"BCA",acc:"5555555555",name:"Pemuda Roastery"}}
+};
+
+const CAFE_CATS=[
+  ["Promo",[["a0","Cheese Cake & Coffee (Americano)",25000],["a02","Strawberry CheeseCake",25000],["a03","Blueberry CheeseCake",25000],["a04","Chocolate CheeseCake",25000],["a05","Lemon CheeseCake",25000],["a06","Oreo CheeseCake",25000],["a07","Cheese Cake & Coffee (Cappucino)",25000],["a08","Strawberry CheeseCake",25000],["a09","Blueberry CheeseCake",25000],["a010","Chocolate CheeseCake",25000],["a011","Lemon CheeseCake",25000],["a012","Oreo CheeseCake",25000]]],
+  ["Coffee Based",[["c1","Expresso",5000],["c2","Americano",18000],["c3","Latte",20000],["c4","Cappucino",20000],["c5","Brown Sugar Latte",22000],["c6","Vanilla Latte",24000],["c7","Banana Foam Coffee",25000],["c8","Berry Cloud Presso",25000],["c9","Tropical Cloud Latte",22000],["c10","Vanilla Latte",24000],["c11","Banana Foam Coffee",25000],["c12","Berry Cloud Presso",25000],["c13","Tropical Cloud",25000],["c14","Orange Fizz Presso",20000],["c15","Mont Blanc",25000]]],
+  ["Manual Brew",[["c16","Vietnam Drip",15000],["c17","Pour Over",26000],["c18","Japanese",28000],["c19","Aeropress",26000]]],
+  ["Non-Coffee",[["c20","Pure Chocolate",22000],["c21","Choco Banana",24000],["c22","Matcha Latte",22000],["c23","Matcha Berry",25000],["c24","Chocoberry Foam",24000]]],
+  ["Tea Based",[["c25","Black Tea",7000],["c26","Lychee Tea",12000],["c27","Lemon Tea",12000],["c28","Peach Tea",12000],["c29","Coconut Tea",15000]]],
+  ["MockTail",[["c30","Strawberry Mojito",20000],["c31","Citrus Pop",21000],["c32","Lychee Breeze",21000]]],
+  ["Juice",[["c33","Tropical Lime",20000],["c34","Jus Mangga",18000],["c35","Jus Strawberry",20000],["c36","Jus Alpukat",21000],["c37","Jus Jeruk Peras",15000],["c38","Jus Jambu Merah",18000],["c39","Jus Buah Naga",12000],["c40","Jus Semangka",15000]]],
+  ["Es Serut",[["c41","Sop Buah",22000],["c42","Es Teler",20000],["c43","Es Suret",18000],["c44","Es Durian",18000],["c45","Mineral Water",7000]]],
+  ["Dessert",[["a2","Strawberry CheeseCake",30000],["a3","Lemon CheeseCake",30000],["a4","Chocolate CheeseCake",30000],["a5","Blueberry CheeseCake",30000],["a6","Oreo CheeseCake",30000]]]
+];
+
+const Kiosks=[
+  ["[STALL-1]","Kiosk 1 — Diety Grill (Satuan)",[["s1","Beef Grill Sirloin 100g + Bawang Bombai BBQ",30000],["s2","Beef Grill Tenderloin 100g + Bawang Bombai BBQ",35000],["s3","Beef Grill Saikoro 100g + Bawang Bombai BBQ",35000],["s4","Beef Grill Wagyu 100g + Bawang Bombai BBQ",35000],["s5","Chicken Grill 100g + Bawang Bombai BBQ",20000]]],
+  ["[STALL-1]","Kiosk 1 — Diety Grill (Paket 2 Orang)",[["s6","Paket Kenyang Banget (Sirloin 100g, Chicken 200g, 2 Nasi)",100000],["s7","Paket Kenyang Banget (Sirloin 100g, Chicken 250g, 2 Nasi)",100000],["s8","Paket Kenyang Banget Aja (Sirloin 100g, Chicken 200g)",125000],["s9","Paket Kenyang Banget Banget (Mozarella, 2 Ice Teh, 2 Nasi)",150000]]],
+  ["[STALL-1]","Kiosk 1 — Diety Grill (Paket 3-4 Orang)",[["s10","Paket Asik Aja (Sirloin 200g, Chicken 200g, 3-4 Nasi)",150000],["s11","Paket Kenyang Banget (Sirloin 200g, Chicken 300g, 3-4 Nasi)",200000],["s12","Paket Kenyang Banget Premium (Sirloin 100g, Chicken 200g)",250000]]],
+  ["[STALL-1]","Kiosk 1 — Diety Grill (Paket 5-7 Orang)",[["s13","Paket Premium 1 (5-6 Org: Wagyu, Sirloin, Tenderloin)",300000],["s14","Paket Premium 2 (5-6 Org: Wagyu, Chicken 400g, Enoki)",350000],["s15","Paket Premium 3 (6-7 Org: Wagyu, Sirloin 300g, Chicken 500g)",395000]]],
+  ["[STALL-2]","Kiosk 2 — Sego Sambal Ghania",[["s16","Sego Sambel Cumi Cumi",20000],["s17","Sego Ceker Tanpa Tulang",18000],["s18","Sego Sambel Ayam Suwir",15000],["s19","Sego Sambel Ati Ampela",16000],["s20","Sego Sambel Ikan Tongkol",15000],["s21","Sego Sambel Kulit",15000]]],
+  ["[STALL-2]","Kiosk 2 — Sego Sambal Ghania (Tambahan)",[["s22","Mix Platter",20000],["s23","Paket Nugget",18000],["s24","Paket Lele Goreng",17000],["s25","Atiampela Goreng",7000],["s26","Kepala Ayam",5000],["s27","Telor Dadar",6000]]],
+  ["[STALL-3]","Kiosk 3 — Kulina (Snack)",[["s28","French Fries",15000],["s29","Wedges",15000],["s30","Mix Platter",24000]]],
+  ["[STALL-3]","Kiosk 3 — Kulina (Steak)",[["s31","(R) Chicken Steak Kulina Sauce",21000],["s32","(L) Chicken Steak Kulina Sauce",31000],["s33","(R) Chicken Crispy",24000],["s34","(L) Chicken Crispy",34000]]],
+  ["[STALL-3]","Kiosk 3 — Kulina (Rice)",[["s35","Chicken Kulina Rice Bowl",15000],["s36","Nasi Putih",4000]]],
+  ["[STALL-4]","Kiosk 4 — Ayam Goreng Rempah Indonesia",[["s37","Ayam Negeri (Nasi + Ayam Goreng Rempah 1/8 + Sambal)",17000],["s38","Ayam Kampung (Nasi + Ayam Goreng Rempah 1/4 + Sambal)",27000],["s39","Ayam Negeri (Ala Carte)",13000],["s40","Ayam Kampung (Ala Carte)",23000]]],
+  ["[STALL-4]","Kiosk 4 — Ayam Panggang Rempah Eropa",[["s42","Ayam Negeri Eropa (Ala Carte)",21000]]],
+  ["[STALL-4]","Kiosk 4 — Ayam Panggang Rempah Oriental",[["s43","Ayam Negeri (Nasi + Ayam Panggang 1/4 Saus Tauco + Acar)",23000],["s44","Ayam Negeri Oriental (Ala Carte)",19000]]],
+  ["[STALL-4]","Kiosk 4 — Side Menu",[["s45","Roasted Mix Vegetables",15000],["s46","Roasted Potato",10000],["s47","Sop Ayam Rempah",15000],["s48","Nasi Kukus Ayam",18000],["s49","Repela Ati",4000],["s50","Tempe Goreng",1500],["s51","Tahu Goreng",1500],["s52","Nasi Putih",5000],["s53","Sambal",4000]]],
+  ["[STALL-4]","Kiosk 4 — Special Menu (Ayam Ekoran)",[["s54","Ayam Panggang Rempah Eropa (1 Ekor)",80000],["s55","Ayam Panggang Rempah Oriental (1 Ekor)",70000],["s56","Ayam Goreng Rempah Indonesia (1 Ekor)",65000]]]
+];
+1UGQg4O7ez4AQBQAyB0z5--TyIwK58RUePE-dCc47ocA
+const SL=String.fromCharCode(47);
+const MENU_SHEETS=[
+  {id:"1IQebJvJxJp4zAF-rrZ-NgDOPsQwnEFAp0sVNRqfgleA",gids:["460983401","12344707","774039031","1963915543","2095217344"]},
+  {id:"18mzw_hKEUZkkFURzcbqhYUPI4y7nnZ_VMZ6tM0U1j30",gids:["0"]},
+  {id:"1UGQg4O7ez4AQBQAyB0z5--TyIwK58RUePE-dCc47ocA",gids:["0"]},
+  {id:"1aatDOTObo_oGmiZinYTpQgIfG3flxayAj0WXzcP8Oyo",gids:["0"]},
+  {id:"1fn-y7xkSCTdPk5xXIMnhWJbvYheFMOLLqO6G17rwmmM",gids:["0"]}
+
+];
+const RES_SHEET_ID="119-e2E8s5tRIfsY5pEIXPAyZhxYTsZIwv3NHktFsRkQ";
+const DEPLOY_ID="AKfycbwFg3K7DCQxegVJK5Cdv_UftjLY1whvkna6xxNpvEAwKyN5PB9PoeEO-fzFVRpUieT75w";
+const RES_URL="https:"+SL+SL+"script."+"google.com"+SL+"macros"+SL+"s"+SL+DEPLOY_ID+SL+"exec";
+
+const SOLD_OUT=new Set(),LIVE_PRICE={},cart={};
+let EXISTING_RES=[],LANG="id";
+const rp=n=>"Rp "+Number(n).toLocaleString("id-ID"),el=id=>document.getElementById(id);
+
+function maxPaxFor(a){return a.includes("1 & 2")?16:(a.includes("VIP Room 1")||a.includes("VIP Room 2"))?8:a.includes("Room 3")?12:a.includes("Terrace")?24:100;}
+function timeToMins(t){const m=String(t||"").match(/(\d{1,2}):(\d{2})/);return m?(Number(m[1])*60+Number(m[2])):-1;}
+function normDateStr(s){const v=String(s||"").trim();if(/^\d{4}-\d{2}-\d{2}/.test(v))return v.slice(0,10);const m=v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);return m?m[3]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0"):v;}
+function tab(k){["cafe","food","bean","res"].forEach(x=>{el("t-"+x).classList.toggle("active",x===k);el("s-"+x).classList.toggle("active",x===k);});}
+
+function card(box,id,st,name,base){
+  const d=document.createElement("div");d.className="card";d.dataset.id=id.toLowerCase();d.dataset.base=base;
+  const info=document.createElement("div");info.className="info";
+  const t=document.createElement("div");t.style.fontWeight="700";t.textContent=name;
+  const pr=document.createElement("div");pr.className="price-lbl";pr.style.cssText="font-size:13px;color:#059669;font-weight:700;margin-top:2px";pr.textContent=rp(base);
+  info.append(t,pr);
+  const b=document.createElement("button");b.className="btn";b.textContent="+ Add";
+  b.onclick=()=>{if(SOLD_OUT.has(id.toLowerCase()))return;const p=LIVE_PRICE[id.toLowerCase()]||base;if(!cart[id])cart[id]={id,st,name,price:p,qty:0};cart[id].price=p;cart[id].qty++;updateBar();};
+  d.append(info,b);box.append(d);
+}
+
+function updateBar(){let q=0,tot=0;Object.values(cart).forEach(x=>{q+=x.qty;tot+=x.qty*x.price;});el("bar").style.display=q?"block":"none";el("summary").textContent=q+" item"+(q>1?"s":"")+" · "+rp(tot);}
+function modal(open){el("modal").style.display=open?"flex":"none";if(open)renderCheckout();}
+function togglePay(){el("paymentGateBox").style.display=el("payMethod").value==="Cash at Counter"?"none":"block";renderCheckout();}
+function updatePaymentGate(){const m=el("payMethod").value,ok=m==="Cash at Counter"||((el("receiptInput").files&&el("receiptInput").files.length>0)&&el("paidConfirmCheck").checked);el("waLockedNotice").style.display=ok?"none":"block";document.querySelectorAll(".st-wa-btn").forEach(b=>b.style.display=ok?"block":"none");}
+function zoomQr(src,title){el("qrZoomTitle").textContent=title;el("qrZoomImg").src=src;el("qrZoom").style.display="flex";}
+
+function renderCheckout(){
+  const list=el("stList");list.innerHTML="";const groups={},m=el("payMethod").value;
+  Object.values(cart).forEach(x=>{if(x.qty>0)(groups[x.st]=groups[x.st]||[]).push(x);});
+  Object.entries(groups).forEach(([st,items])=>{
+    const info=PHONES[st]||{l:st,n:"6285181882042",qr:"",bank:null},sub=items.reduce((a,b)=>a+b.qty*b.price,0),box=document.createElement("div");box.className="st-box";
+    let h='<div style="font-weight:800;margin-bottom:6px">'+info.l+'</div>';
+    items.forEach(it=>{h+='<div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;margin:4px 0"><span>'+it.qty+'x '+it.name+'</span><span>'+rp(it.qty*it.price)+' <button onclick="chgQty(\''+it.id+'\',-1)" style="margin-left:6px;padding:2px 7px;border:1px solid #d6d3d1;border-radius:6px;background:#fff">-</button> <button onclick="chgQty(\''+it.id+'\',1)" style="padding:2px 7px;border:1px solid #d6d3d1;border-radius:6px;background:#fff">+</button></span></div>';});
+    h+='<div style="font-weight:800;border-top:1px solid #e7e5e4;padding-top:6px;margin-top:6px;display:flex;justify-content:space-between"><span>Total</span><span>'+rp(sub)+'</span></div>';
+    if(m==="QRIS"&&info.qr)h+='<div class="tenant-qr"><div style="font-size:12px;font-weight:700">Scan QRIS '+info.l+' (Tap to zoom)</div><img src="'+info.qr+'" alt="QRIS" onclick="zoomQr(\''+info.qr+'\',\'QRIS — '+info.l+'\')"></div>';
+    else if(m==="Bank Transfer"&&info.bank)h+='<div class="pay-box"><div style="font-size:12px;font-weight:700">'+info.bank.b+' — a/n '+info.bank.name+'</div><div style="font-size:15px;font-weight:800;margin:4px 0">'+info.bank.acc+'</div></div>';
+    h+='<button class="wa st-wa-btn" onclick="sendWa(\''+st+'\')">Send Order via WhatsApp ('+info.l+')</button>';
+    box.innerHTML=h;list.append(box);
+  });
+  updatePaymentGate();
+}
+
+function chgQty(id,d){if(!cart[id])return;cart[id].qty+=d;if(cart[id].qty<=0)delete cart[id];updateBar();renderCheckout();if(!Object.keys(cart).length)modal(0);}
+
+function fileToBase64(file){
+  return new Promise((resolve,reject)=>{
+    const r=new FileReader();
+    r.onload=()=>resolve(r.result.split(",")[1]);
+    r.onerror=reject;
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadProofToDrive(file,label){
+  if(!file)return "";
+  try{
+    const b64=await fileToBase64(file);
+    const res=await fetch(RES_URL,{
+      method:"POST",
+      body:JSON.stringify({
+        action:"uploadReceipt",
+        base64:b64,
+        mimeType:file.type||"image/jpeg",
+        filename:"bukti_"+label.replace(/[^a-zA-Z0-9]/g,"_")+"_"+Date.now()+".jpg"
+      })
+    });
+    const json=await res.json();
+    return (json&&json.ok&&json.url)?json.url:"";
+  }catch(e){return "";}
+}
+
+async function sendWa(st){
+  const tbl=el("tbl").value.trim();
+  if(!tbl)return alert("Isi nomor meja atau nama terlebih dahulu.");
+  const info=PHONES[st],items=Object.values(cart).filter(x=>x.st===st&&x.qty>0);
+  const sub=items.reduce((a,b)=>a+b.qty*b.price,0),notes=el("notes").value.trim(),pay=el("payMethod").value;
+  const file=el("receiptInput").files&&el("receiptInput").files[0];
+
+  let proofLink="";
+  if(file&&pay!=="Cash at Counter"){
+    const btns=document.querySelectorAll(".st-wa-btn");
+    btns.forEach(b=>{b.disabled=true;b.textContent="Mengunggah bukti bayar...";});
+    proofLink=await uploadProofToDrive(file,tbl+"_"+st);
+    btns.forEach(b=>{b.disabled=false;b.textContent="Send Order via WhatsApp ("+info.l+")";});
+  }
+
+  const msg=[
+    "ORDER — "+info.l,
+    "Table/Name: "+tbl,
+    "Payment: "+pay,
+    "",
+    ...items.map(i=>"- "+i.qty+"x "+i.name+" ("+rp(i.qty*i.price)+")"),
+    "",
+    "Total: "+rp(sub),
+    notes?"Notes: "+notes:"",
+    proofLink?"Bukti Bayar: "+proofLink:""
+  ].filter(Boolean).join("\n");
+
+  window.open("https:"+SL+SL+"wa."+"me"+SL+info.n+"?text="+encodeURIComponent(msg),"_blank");
+}
+
+function applySoldOut(){document.querySelectorAll(".card").forEach(c=>{const id=c.dataset.id,base=Number(c.dataset.base),p=LIVE_PRICE[id]||base,isOut=SOLD_OUT.has(id);c.querySelector(".price-lbl").textContent=isOut?rp(p)+" · HABIS / SOLD OUT":rp(p);c.classList.toggle("sold-out",isOut);c.querySelector(".btn").textContent=isOut?"Sold Out":"+ Add";});}
+
+function areasConflict(a1,a2){const s1=String(a1||"").toLowerCase(),s2=String(a2||"").toLowerCase();if(!s1||!s2)return false;if(s1===s2)return true;if(s1.includes("vip")&&s2.includes("vip"))return s1.includes("1 & 2")||s2.includes("1 & 2")||(s1.includes("room 1")&&s2.includes("room 1"))||(s1.includes("room 2")&&s2.includes("room 2"));return s1.includes("room 3")&&s2.includes("room 3");}
+function checkResConflict(date,time,area){const reqStart=timeToMins(time);if(!date||reqStart<0)return null;const reqEnd=reqStart+60;for(const r of EXISTING_RES){if(r.status==="cancelled"||r.status==="batal"||r.date!==date||!areasConflict(area,r.area)||r.startMins<0)continue;if(reqStart<(r.startMins+60)&&reqEnd>r.startMins)return r;}return null;}
+function syncReservations(){
+  window.pemudaResCallback=res=>{try{const rows=(res&&res.table&&res.table.rows)||[];EXISTING_RES=rows.map(r=>{const cells=(r.c||[]).map(x=>x&&x.v!=null?String(x.v).trim():"");let date="",time="",area="",status="";cells.forEach((v,idx)=>{if(!date&&/^\d{4}-\d{2}-\d{2}|^\d{1,2}\/\d{1,2}\/\d{4}/.test(v)&&idx>0)date=normDateStr(v);else if(!time&&/^\d{1,2}:\d{2}/.test(v)&&!v.includes("/"))time=v;else if(!area&&/(Indoor AC|Terrace|Room 3|VIP Room)/i.test(v))area=v;else if(!status&&/^(Confirmed|Pending|Cancelled|Batal)$/i.test(v))status=v.toLowerCase();});return{date,time,startMins:timeToMins(time),area,status};}).filter(x=>x.date&&x.area&&x.startMins>=0);updateResGate();}catch(e){}};
+  const old=el("resSyncScript");if(old)old.remove();const s=document.createElement("script");s.id="resSyncScript";s.src="https:"+SL+SL+"docs."+"google.com"+SL+"spreadsheets"+SL+"d"+SL+RES_SHEET_ID+SL+"gviz"+SL+"tq?tqx=responseHandler:pemudaResCallback&gid=0&t="+Date.now();document.body.appendChild(s);
+}
+
+el("s-res").innerHTML=`
+  <h3 id="resHeading">Reservasi Meja / Ruangan (Durasi: 1 Jam)</h3>
+  <div id="resPolicyBox" style="background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:12px;color:#78350f;line-height:1.45"></div>
+  <div class="st-box">
+    <label id="lblRName">Nama *</label><input id="rName" placeholder="Nama lengkap" oninput="updateResGate()">
+    <label id="lblRWa">No. WhatsApp *</label><input id="rWa" type="tel" placeholder="08xxxxxxxx" oninput="updateResGate()">
+    <label id="lblRDate">Tanggal *</label><input id="rDate" type="date" onchange="updateResGate()">
+    <label id="lblRTime">Jam Mulai (Durasi 1 Jam) *</label><input id="rTime" type="time" value="19:00" onchange="updateResGate()">
+    <label id="lblRArea">Area</label>
+    <select id="rArea" onchange="el('rPax').max=maxPaxFor(this.value);updateResGate()">
+      <option value="Indoor AC">Indoor AC</option>
+      <option value="Terrace">Terrace — Max 24 Pax</option>
+      <option value="Smoking Private Room 3">Smoking Private Room 3 — Max 12 Pax (Fee Rp 100.000)</option>
+      <option value="VIP Room 1 (Indoor No Smoking)">VIP Room 1 — Max 8 Pax (Fee Rp 100.000)</option>
+      <option value="VIP Room 2 (Indoor No Smoking)">VIP Room 2 — Max 8 Pax (Fee Rp 100.000)</option>
+      <option value="VIP Room 1 & 2 (Combined - Indoor No Smoking)">VIP Room 1 &amp; 2 Combined — Max 16 Pax (Fee Rp 100.000)</option>
+    </select>
+    <label id="lblRPax">Jumlah Orang (Pax) *</label><input id="rPax" type="number" min="1" value="2" oninput="updateResGate()">
+    <div id="resCapWarning" style="display:none;margin:6px 0 10px;padding:10px;border-radius:8px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:700"></div>
+    <div id="resPrePayNotice" style="margin:6px 0 10px;padding:9px;border-radius:8px;background:#f4f4f5;color:#3f3f46;font-size:12px;font-weight:600"></div>
+    <label id="lblRPay">Payment Method</label>
+    <select id="rPay" onchange="updateResGate()">
+      <option value="QRIS">QRIS</option>
+      <option value="Bank Transfer">Bank Transfer</option>
+      <option value="Cash">Cash</option>
+    </select>
+    <div id="resPayInfo" style="display:none;margin:10px 0;padding:10px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#18181b">
+      <div id="resFeeTitle" style="font-size:12px;font-weight:800;color:#92400e;margin-bottom:6px"></div>
+      <div id="resQrBox" class="tenant-qr" style="margin-bottom:8px">
+        <img src="qris.jpg" alt="QRIS Cafe" style="width:170px;height:170px;object-fit:contain;margin:4px auto;display:block">
+      </div>
+      <div id="resBankBox" class="pay-box" style="display:none;margin-bottom:8px">
+        <div style="font-size:12px;font-weight:700">CIMB Niaga — a/n GABRIEL JASON FRANCESCO</div>
+        <div style="font-size:15px;font-weight:800;margin:4px 0">703838606400</div>
+      </div>
+      <input type="file" id="resReceiptInput" accept="image/*" onchange="updateResGate()" style="font-size:12px;width:100%;margin-bottom:6px">
+      <label style="display:flex;align-items:flex-start;gap:6px;font-size:12px;font-weight:600;margin:0">
+        <input type="checkbox" id="resConfirmCheck" onchange="updateResGate()" style="width:auto;margin-top:2px">
+        <span id="lblResConfirm"></span>
+      </label>
+    </div>
+    <div id="resLockedNotice" style="margin:8px 0;padding:10px;border-radius:8px;background:#f3f4f6;color:#52525b;font-size:12px;text-align:center;font-weight:600"></div>
+    <label id="lblRNote">Catatan (Opsional)</label><input id="rNote" placeholder="Ulang tahun, dekat colokan, dll">
+    <button class="wa" id="rBtn" style="display:none" onclick="bookTable()">Booking Sekarang &amp; Konfirmasi WA</button>
+  </div>`;
+
+const I18N={
+  id:{langBtn:"🇮🇩 ID | Switch to EN",tCafe:"Cafe",tFood:"Kiosks",tRes:"Reservasi",resHeading:"Reservasi Meja / Ruangan (Durasi: 1 Jam)",policy:`<strong>Ketentuan Reservasi:</strong><ul style="margin:4px 0 0 16px;padding:0"><li>Biaya reservasi bersifat <b>non-refundable</b> (tidak dapat dikembalikan).</li><li>Reservasi dijamin selama <b>1 jam</b>. Jika tidak digunakan dalam waktu tersebut, ruangan/meja akan dibuka untuk tamu lain.</li></ul>`,prePay:"⚠️ Pastikan jumlah orang sesuai kapasitas & jadwal tersedia sebelum scan QRIS / transfer.",resConfirm:"Saya sudah membayar & menyetujui ketentuan reservasi (non-refundable, durasi 1 jam).",resLocked:"🔒 Lengkapi data, upload bukti pembayaran & centang persetujuan untuk membuka tombol WhatsApp",resLockedFields:"🔒 Lengkapi Nama, No. WA, Tanggal, Jam & Jumlah Orang terlebih dahulu",resBtn:"Booking Sekarang & Konfirmasi WA",gateLock:"🔒 Upload bukti pembayaran & centang konfirmasi di atas untuk memunculkan tombol WhatsApp"},
+  en:{langBtn:"🇬🇧 EN | Ganti ke ID",tCafe:"Cafe",tFood:"Kiosks",tRes:"Reservation",resHeading:"Table / Room Reservation (Duration: 1 Hour)",policy:`<strong>Reservation Policy:</strong><ul style="margin:4px 0 0 16px;padding:0"><li>Fee is strictly <b>non-refundable</b>.</li><li>Reservation is guaranteed for <b>1 hour</b>. If unused within that window, the space will open to other guests.</li></ul>`,prePay:"⚠️ Please confirm headcount capacity & open time slot before scanning QRIS or transferring.",resConfirm:"I have completed payment & agree to the reservation terms (non-refundable, 1-hour guarantee).",resLocked:"🔒 Fill all required fields, upload payment receipt & check agreement to unlock WhatsApp",resLockedFields:"🔒 Please fill Name, WhatsApp, Date, Time & Pax first",resBtn:"Book Now & Confirm via WA",gateLock:"🔒 Upload payment receipt & check the confirmation box above to unlock WhatsApp"}
+};
+
+function applyLang(){const t=I18N[LANG];if(el("langBtn"))el("langBtn").textContent=t.langBtn;if(el("t-cafe"))el("t-cafe").textContent=t.tCafe;if(el("t-food"))el("t-food").textContent=t.tFood;if(el("t-res"))el("t-res").textContent=t.tRes;if(el("resHeading"))el("resHeading").textContent=t.resHeading;if(el("resPolicyBox"))el("resPolicyBox").innerHTML=t.policy;if(el("resPrePayNotice"))el("resPrePayNotice").textContent=t.prePay;if(el("lblResConfirm"))el("lblResConfirm").textContent=t.resConfirm;if(el("rBtn"))el("rBtn").textContent=t.resBtn;if(el("waLockedNotice"))el("waLockedNotice").textContent=t.gateLock;updateResGate();updatePaymentGate();}
+function toggleLang(){LANG=LANG==="id"?"en":"id";applyLang();}
+
+function updateResGate(){
+  const t=I18N[LANG],name=el("rName").value.trim(),wa=el("rWa").value.trim(),date=el("rDate").value,time=el("rTime").value,area=el("rArea").value,pax=Number(el("rPax").value)||0,maxPax=maxPaxFor(area),fee=(area.includes("VIP")||area.includes("Room 3"))?100000:0,pay=el("rPay").value,capWarn=el("resCapWarning"),payInfo=el("resPayInfo"),locked=el("resLockedNotice"),btn=el("rBtn");
+  if(pax>maxPax){capWarn.style.display="block";capWarn.textContent=LANG==="id"?"⚠️ Kapasitas "+area+" maksimal "+maxPax+" orang (Anda mengisi "+pax+" orang).":"⚠️ Maximum capacity for "+area+" is "+maxPax+" guests (you entered "+pax+").";payInfo.style.display="none";locked.style.display="none";btn.style.display="none";return;}
+  const conflict=checkResConflict(date,time,area);
+  if(conflict){capWarn.style.display="block";capWarn.textContent=LANG==="id"?"⚠️ Jadwal penuh / bentrok ("+conflict.time+" WIB) untuk "+area+". Silakan pilih jam atau area lain.":"⚠️ Overbooking conflict ("+conflict.time+") for "+area+". Please choose another time or area.";payInfo.style.display="none";locked.style.display="none";btn.style.display="none";return;}
+  capWarn.style.display="none";
+  if(!(name&&wa&&date&&time&&pax>=1)){payInfo.style.display="none";locked.style.display="block";locked.textContent=t.resLockedFields;btn.style.display="none";return;}
+  if(pay==="Cash"){payInfo.style.display="none";locked.style.display="none";btn.style.display="block";return;}
+  payInfo.style.display="block";el("resFeeTitle").textContent=fee?(LANG==="id"?"Biaya Reservasi Ruangan: "+rp(fee)+" (Non-Refundable)":"Room Reservation Fee: "+rp(fee)+" (Non-Refundable)"):(LANG==="id"?"Upload Bukti Pembayaran / DP Reservasi:":"Upload Reservation Payment / Deposit Receipt:");
+  el("resQrBox").style.display=pay==="QRIS"?"block":"none";el("resBankBox").style.display=pay==="Bank Transfer"?"block":"none";
+  const unlocked=(el("resReceiptInput").files&&el("resReceiptInput").files.length>0)&&el("resConfirmCheck").checked;
+  locked.style.display=unlocked?"none":"block";locked.textContent=t.resLocked;btn.style.display=unlocked?"block":"none";
+}
+
+async function bookTable(){
+  const area=el("rArea").value,pax=Number(el("rPax").value)||0,maxPax=maxPaxFor(area),fee=(area.includes("VIP")||area.includes("Room 3"))?100000:0;
+  if(pax>maxPax)return alert("Kapasitas maksimal "+area+" adalah "+maxPax+" orang.");
+  const d={name:el("rName").value.trim(),wa:el("rWa").value.trim(),date:el("rDate").value,time:el("rTime").value,pax:pax,area:area,notes:el("rNote").value.trim(),status:"Confirmed",payment:el("rPay").value,fee:fee};
+  if(!d.name||!d.wa||!d.date||!d.time||pax<1)return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
+  if(checkResConflict(d.date,d.time,d.area))return alert("Jadwal sudah terisi, silakan pilih jam atau area lain.");
+
+  const resFile=el("resReceiptInput").files&&el("resReceiptInput").files[0];
+  el("rBtn").disabled=true;
+  el("rBtn").textContent=LANG==="id"?"Mengunggah & Menyimpan...":"Uploading & Saving...";
+
+  try{
+    let proofLink="";
+    if(resFile&&d.payment!=="Cash"){
+      proofLink=await uploadProofToDrive(resFile,"RES_"+d.name);
+    }
+    const response=await fetch(RES_URL,{method:"POST",body:JSON.stringify(d)}),res=await response.json();
+    el("rBtn").disabled=false;
+    el("rBtn").textContent=I18N[LANG].resBtn;
+    if(!res.ok)return alert(res.error||"Jadwal penuh, silakan pilih jam/area lain.");
+
+    const msg=[
+      "TABLE RESERVATION — PEMUDA ("+PHONES["[CAFE]"].n+")",
+      "Nama: "+d.name,
+      "WA: "+d.wa,
+      "Tanggal: "+d.date+" ("+d.time+" WIB — Durasi 1 Jam)",
+      "Jumlah: "+d.pax+" orang ("+d.area+")",
+      "Payment: "+d.payment+(fee?" (Fee: "+rp(fee)+")":""),
+      d.notes?"Catatan: "+d.notes:"",
+      proofLink?"Bukti Bayar: "+proofLink:"",
+      "Policy: Non-refundable. Guaranteed 1 hour; free extension if no booking follows."
+    ].filter(Boolean).join("\n");
+
+    window.open("https:"+SL+SL+"wa."+"me"+SL+PHONES["[CAFE]"].n+"?text="+encodeURIComponent(msg),"_blank");
+  }catch(err){
+    el("rBtn").disabled=false;
+    el("rBtn").textContent=I18N[LANG].resBtn;
+    alert("Gagal terhubung ke server reservasi. Coba lagi.");
+  }
+}
+
+function syncSoldOut(){
+  SOLD_OUT.clear();window.google=window.google||{};window.google.visualization=window.google.visualization||{};
+  window.google.visualization.Query={setResponse:res=>{try{(res.table.rows||[]).forEach(r=>{const cells=(r.c||[]).map(x=>x&&x.v!=null?String(x.v).trim():""),id=cells[0].toLowerCase();if(!id)return;const pRaw=(cells[3]&&/\d/.test(cells[3]))?cells[3]:((cells[4]&&/\d/.test(cells[4]))?cells[4]:""),priceNum=Number(pRaw.replace(/[^0-9]/g,""));if(priceNum>0)LIVE_PRICE[id]=priceNum;if(cells.slice(1).some(v=>["sold","sold out","soldout","out","habis"].includes(v.toLowerCase())))SOLD_OUT.add(id);});applySoldOut();}catch(e){}}};
+  MENU_SHEETS.forEach(sh=>sh.gids.forEach(g=>{const s=document.createElement("script");s.src="https:"+SL+SL+"docs."+"google.com"+SL+"spreadsheets"+SL+"d"+SL+sh.id+SL+"gviz"+SL+"tq?headers=0&gid="+g+"&t="+Date.now();document.body.appendChild(s);}));
+}
+
+CAFE_CATS.forEach(([c,a])=>{const h=document.createElement("h3");h.textContent=c;el("s-cafe").append(h);a.forEach(([id,n,p])=>card(el("s-cafe"),id,"[CAFE]",n,p));});
+const pl=document.createElement("div");pl.className="pills";
+[["ALL","All Kiosks"],["[STALL-1]","1. Diety Grill"],["[STALL-2]","2. Sego Sambal Ghania"],["[STALL-3]","3. Kulina"],["[STALL-4]","4. Ayam Rempah Saraya"]].forEach(([k,l],i)=>{const b=document.createElement("button");b.textContent=l;if(!i)b.classList.add("active");b.onclick=()=>{pl.querySelectorAll("button").forEach(x=>x.classList.remove("active"));b.classList.add("active");el("s-food").querySelectorAll("[data-st]").forEach(x=>x.style.display=(k==="ALL"||x.dataset.st===k)?"block":"none");};pl.append(b);});
+el("s-food").append(pl);
+Kiosks.forEach(([st,t,a])=>{const wr=document.createElement("div");wr.dataset.st=st;const h=document.createElement("h3");h.textContent=t;wr.append(h);a.forEach(([id,n,p])=>card(wr,id,st,n,p));el("s-food").append(wr);});
+
+const tb=new URLSearchParams(location.search).get("table");
+if(tb){el("tbl").value="Table "+tb;el("tbl").readOnly=true;el("tbl").style.background="#f5f5f4";el("badge").textContent="Meja "+tb;}
+applyLang();syncSoldOut();syncReservations();
+</script>
+<script>
+(function(){
+  const APP_URL = "https://script.google.com/macros/s/AKfycbwmPgLz5J-WgI_rOyxT31s-4HPa1FnhxKHMEID2MlBdz0x3HG0FB6KAyj5itNfEUYOycg/exec";
+
+  function compressImg(file){
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const maxW = 1000, scale = img.width > maxW ? (maxW / img.width) : 1;
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL("image/jpeg", 0.78).split(",")[1]);
+        };
+        img.onerror = () => resolve(e.target.result.split(",")[1]);
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function uploadReceipt(file, label){
+    if(!file) return "";
+    try{
+      const b64 = await compressImg(file);
+      const res = await fetch(APP_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "uploadReceipt",
+          base64: b64,
+          mimeType: "image/jpeg",
+          filename: "bukti_" + label.replace(/[^a-zA-Z0-9]/g, "_") + "_" + Date.now() + ".jpg"
+        })
+      });
+      const json = JSON.parse(await res.text());
+      if(json && json.ok && json.url) return json.url;
+      alert("Upload gagal: " + (json.error || "Pastikan akses Web App diset ke Anyone."));
+      return "";
+    }catch(err){
+      alert("Gagal mengunggah foto: " + err.message);
+      return "";
+    }
+  }
+
+  window.sendWa = async function(st){
+    const tbl = el("tbl").value.trim();
+    if(!tbl) return alert("Isi nomor meja atau nama terlebih dahulu.");
+    const info = PHONES[st], items = Object.values(cart).filter(x => x.st === st && x.qty > 0);
+    const sub = items.reduce((a, b) => a + b.qty * b.price, 0), notes = el("notes").value.trim(), pay = el("payMethod").value;
+    const file = el("receiptInput").files && el("receiptInput").files[0];
+
+    let link = "";
+    if(file && pay !== "Cash at Counter"){
+      const btns = document.querySelectorAll(".st-wa-btn");
+      btns.forEach(b => { b.disabled = true; b.textContent = "Mengunggah bukti bayar..."; });
+      link = await uploadReceipt(file, tbl + "_" + st);
+      btns.forEach(b => { b.disabled = false; b.textContent = "Send Order via WhatsApp (" + info.l + ")"; });
+    }
+
+    const msg = [
+      "ORDER — " + info.l,
+      "Table/Name: " + tbl,
+      "Payment: " + pay,
+      "",
+      ...items.map(i => "- " + i.qty + "x " + i.name + " (" + rp(i.qty * i.price) + ")"),
+      "",
+      "Total: " + rp(sub),
+      notes ? "Notes: " + notes : "",
+      link ? "Bukti Bayar: " + link : ""
+    ].filter(Boolean).join("\n");
+
+    window.open("https:" + SL + SL + "wa." + "me" + SL + info.n + "?text=" + encodeURIComponent(msg), "_blank");
+  };
+
+  window.bookTable = async function(){
+    const area = el("rArea").value, pax = Number(el("rPax").value) || 0, maxPax = maxPaxFor(area), fee = (area.includes("VIP") || area.includes("Room 3")) ? 100000 : 0;
+    if(pax > maxPax) return alert("Kapasitas maksimal " + area + " adalah " + maxPax + " orang.");
+    const d = { name: el("rName").value.trim(), wa: el("rWa").value.trim(), date: el("rDate").value, time: el("rTime").value, pax: pax, area: area, notes: el("rNote").value.trim(), status: "Confirmed", payment: el("rPay").value, fee: fee };
+    if(!d.name || !d.wa || !d.date || !d.time || pax < 1) return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
+    if(checkResConflict(d.date, d.time, d.area)) return alert("Jadwal sudah terisi, silakan pilih jam atau area lain.");
+
+    const resFile = el("resReceiptInput").files && el("resReceiptInput").files[0];
+    el("rBtn").disabled = true;
+    el("rBtn").textContent = LANG === "id" ? "Mengunggah & Menyimpan..." : "Uploading & Saving...";
+
+    try{
+      let link = "";
+      if(resFile && d.payment !== "Cash"){
+        link = await uploadReceipt(resFile, "RES_" + d.name);
+      }
+      const response = await fetch(APP_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(d) });
+      const res = JSON.parse(await response.text());
+      el("rBtn").disabled = false;
+      el("rBtn").textContent = I18N[LANG].resBtn;
+      if(!res.ok) return alert(res.error || "Jadwal penuh, silakan pilih jam/area lain.");
+
+      const msg = [
+        "TABLE RESERVATION — PEMUDA (" + PHONES["[CAFE]"].n + ")",
+        "Nama: " + d.name,
+        "WA: " + d.wa,
+        "Tanggal: " + d.date + " (" + d.time + " WIB — Durasi 1 Jam)",
+        "Jumlah: " + d.pax + " orang (" + d.area + ")",
+        "Payment: " + d.payment + (fee ? " (Fee: " + rp(fee) + ")" : ""),
+        d.notes ? "Catatan: " + d.notes : "",
+        link ? "Bukti Bayar: " + link : "",
+        "Policy: Non-refundable. Guaranteed 1 hour; free extension if no booking follows."
+      ].filter(Boolean).join("\n");
+
+      window.open("https:" + SL + SL + "wa." + "me" + SL + PHONES["[CAFE]"].n + "?text=" + encodeURIComponent(msg), "_blank");
+    }catch(err){
+      el("rBtn").disabled = false;
+      el("rBtn").textContent = I18N[LANG].resBtn;
+      alert("Gagal terhubung ke server reservasi: " + err.message);
+    }
+  };
+})();
+</script>
+<script>
+(function(){
+  const GOOGLE_REVIEW_URL = "https://google.com" + encodeURIComponent("Pemuda Cafe & Eatery Purwokerto");
+  let CURRENT_RATING = 0;
+
+  const box = document.createElement("div");
+  box.id = "reviewBox";
+  box.className = "st-box";
+  box.style.cssText = "margin-top:20px;background:#fff";
+  box.innerHTML = `
+    <h3 style="margin:0 0 6px;font-size:13px;color:#18181b">⭐ Kritik, Saran &amp; Review — Pemuda</h3>
+    <p style="margin:0 0 8px;font-size:12px;color:#52525b">Beri rating pengalaman Anda hari ini:</p>
+    <div id="starRow" style="display:flex;gap:8px;font-size:28px;cursor:pointer;margin-bottom:8px">
+      <span onclick="setRating(1)">☆</span>
+      <span onclick="setRating(2)">☆</span>
+      <span onclick="setRating(3)">☆</span>
+      <span onclick="setRating(4)">☆</span>
+      <span onclick="setRating(5)">☆</span>
+    </div>
+    <input id="revName" placeholder="Nama Anda (Opsional)">
+    <textarea id="revText" rows="3" placeholder="Tulis komentar, saran, atau menu favorit Anda..."></textarea>
+    <button id="revSendBtn" class="wa" onclick="submitReview()">Kirim Masukan via WhatsApp</button>
+    <div id="socialShareBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;text-align:center">
+      <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:6px">
+        Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
+      </div>
+      <button onclick="copyAndGoReview()" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
+        📋 Copy Teks &amp; Buka Google Review
+      </button>
+      <div style="font-size:11px;color:#047857;margin-top:6px">
+        Teks komentar Anda otomatis ter-copy, tinggal tempel (Paste) di halaman review!
+      </div>
+    </div>
+  `;
+  document.querySelector("main").appendChild(box);
+
+  window.setRating = function(n){
+    CURRENT_RATING = n;
+    el("starRow").querySelectorAll("span").forEach((s,i)=>{
+      s.textContent = i < n ? "★" : "☆";
+      s.style.color = i < n ? "#f59e0b" : "#a1a1aa";
+    });
+    el("socialShareBox").style.display = n >= 4 ? "block" : "none";
+    if(n >= 4) el("pickedStarCount").textContent = n;
+    el("revSendBtn").textContent = n >= 4 ? "Kirim ke WA & Lanjut Review Publik" : "Kirim Masukan Langsung ke Manager (WA)";
+  };
+
+  window.submitReview = function(){
+    if(!CURRENT_RATING) return alert("Silakan pilih bintang 1–5 terlebih dahulu.");
+    const name = el("revName").value.trim() || "Tamu";
+    const text = el("revText").value.trim();
+    const tbl = el("tbl") ? el("tbl").value.trim() : "";
+    if(!text && CURRENT_RATING <= 3) return alert("Mohon tulis masukan Anda agar kami bisa segera memperbaikinya.");
+    const tag = CURRENT_RATING >= 4 ? "[PUBLIC REVIEW / POSITIVE]" : "[URGENT FEEDBACK — NEED FOLLOW UP]";
+    const msg = [
+      tag,
+      "Rating: " + "⭐".repeat(CURRENT_RATING) + " (" + CURRENT_RATING + "/5)",
+      "Nama: " + name + (tbl ? " (" + tbl + ")" : ""),
+      text ? "Komentar: " + text : ""
+    ].filter(Boolean).join("\n");
+    window.open("https:" + SL + SL + "wa." + "me" + SL + PHONES["[CAFE]"].n + "?text=" + encodeURIComponent(msg), "_blank");
+  };
+
+  window.copyAndGoReview = function(){
+    const text = el("revText").value.trim();
+    if(text && navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
+    window.open(GOOGLE_REVIEW_URL, "_blank");
+  };
+})();
+</script>
+<script>
+(function(){
+  const ALL_IDS = new Set([
+    ...CAFE_CATS.flatMap(([,items]) => items.map(([id]) => id.toLowerCase())),
+    ...Kiosks.flatMap(([,,items]) => items.map(([id]) => id.toLowerCase()))
+  ]);
+
+  const SOLD_KEYWORDS = ["sold", "sold out", "soldout", "out", "habis", "kosong", "unavailable", "tidak tersedia"];
+
+  window.syncSoldOut = function(){
+    SOLD_OUT.clear();
+    let idx = 0;
+    MENU_SHEETS.forEach(sh => {
+      sh.gids.forEach(g => {
+        const cbName = "pemudaMenuCb_" + (idx++);
+        window[cbName] = function(res){
+          try{
+            const rows = (res && res.table && res.table.rows) || [];
+            rows.forEach(r => {
+              const cells = (r.c || []).map(x => (x && x.v != null) ? String(x.v).trim() : "");
+              const foundId = cells.map(v => v.toLowerCase()).find(v => ALL_IDS.has(v));
+              if(!foundId) return;
+
+              const isSold = cells.some(v => SOLD_KEYWORDS.includes(v.toLowerCase()));
+              if(isSold) SOLD_OUT.add(foundId);
+
+              const priceCell = cells.find((v, i) => i > 0 && /^\s*(rp)?\s*[\d.,]+\s*$/i.test(v) && Number(v.replace(/[^0-9]/g, "")) >= 1000);
+              if(priceCell){
+                const pNum = Number(priceCell.replace(/[^0-9]/g, ""));
+                if(pNum > 0) LIVE_PRICE[foundId] = pNum;
+              }
+            });
+            applySoldOut();
+          }catch(e){}
+        };
+
+        const old = document.getElementById(cbName);
+        if(old) old.remove();
+        const s = document.createElement("script");
+        s.id = cbName;
+        s.src = "https:" + SL + SL + "docs." + "google.com" + SL + "spreadsheets" + SL + "d" + SL + sh.id + SL + "gviz" + SL + "tq?tqx=responseHandler:" + cbName + "&gid=" + g + "&t=" + Date.now();
+        document.body.appendChild(s);
+      });
+    });
+  };
+
+  syncSoldOut();
+})();
+</script>
+<script>
+(function(){
+  const ID_BY_KEY = {};
+  CAFE_CATS.forEach(([,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+  Kiosks.forEach(([,,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+
+  const SOLD_KEYWORDS = ["sold", "sold out", "soldout", "out", "habis", "kosong", "unavailable", "tidak tersedia", "no", "false", "0"];
+
+  window.syncSoldOut = function(){
+    SOLD_OUT.clear();
+    let idx = 0;
+
+    MENU_SHEETS.forEach(sh => {
+      sh.gids.forEach(g => {
+        const cbName = "pemudaMenuLiveCb_" + (idx++);
+        window[cbName] = function(res){
+          try{
+            const rows = (res && res.table && res.table.rows) || [];
+            rows.forEach(r => {
+              const cells = (r.c || []).map(x => (x && x.v != null) ? String(x.v).trim() : "");
+              let matchedId = null;
+              for(const cell of cells){
+                const k = cell.toLowerCase();
+                if(ID_BY_KEY[k]){ matchedId = ID_BY_KEY[k]; break; }
+              }
+              if(!matchedId) return;
+
+              const statusVal = (cells[2] || "").toLowerCase();
+              const isSold = SOLD_KEYWORDS.includes(statusVal) || cells.slice(1).some(v => ["sold", "sold out", "soldout", "habis"].includes(v.toLowerCase()));
+              if(isSold) SOLD_OUT.add(matchedId);
+
+              const priceRaw = cells[3] || cells[4] || "";
+              const pNum = Number(priceRaw.replace(/[^0-9]/g, ""));
+              if(pNum > 0) LIVE_PRICE[matchedId] = pNum;
+            });
+            applySoldOut();
+          }catch(e){}
+        };
+
+        const old = document.getElementById(cbName);
+        if(old) old.remove();
+        const s = document.createElement("script");
+        s.id = cbName;
+        s.src = "https:" + SL + SL + "docs." + "google.com" + SL + "spreadsheets" + SL + "d" + SL + sh.id + SL + "gviz" + SL + "tq?tqx=responseHandler:" + cbName + "&gid=" + g + "&t=" + Date.now();
+        document.body.appendChild(s);
+      });
+    });
+  };
+
+  syncSoldOut();
+})();
+</script>
+<script>
+(function(){
+  const ID_BY_KEY = {};
+  CAFE_CATS.forEach(([,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+  Kiosks.forEach(([,,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+
+  const SOLD_KEYWORDS = ["sold", "sold out", "soldout", "out", "habis", "kosong", "unavailable", "tidak tersedia", "no", "false", "0"];
+
+  window.syncSoldOut = function(){
+    SOLD_OUT.clear();
+    let idx = 0;
+
+    MENU_SHEETS.forEach(sh => {
+      sh.gids.forEach(g => {
+        const cbName = "pemudaMenuLiveCb_" + (idx++);
+        window[cbName] = function(res){
+          try{
+            const rows = (res && res.table && res.table.rows) || [];
+            rows.forEach(r => {
+              const cells = (r.c || []).map(x => (x && x.v != null) ? String(x.v).trim() : "");
+              let matchedId = null;
+              for(const cell of cells){
+                const k = cell.toLowerCase();
+                if(ID_BY_KEY[k]){ matchedId = ID_BY_KEY[k]; break; }
+              }
+              if(!matchedId) return;
+
+              const statusVal = (cells[2] || "").toLowerCase();
+              const isSold = SOLD_KEYWORDS.includes(statusVal) || cells.slice(1).some(v => ["sold", "sold out", "soldout", "habis"].includes(v.toLowerCase()));
+              if(isSold) SOLD_OUT.add(matchedId);
+
+              const priceRaw = cells[3] || cells[4] || "";
+              const pNum = Number(priceRaw.replace(/[^0-9]/g, ""));
+              if(pNum > 0) LIVE_PRICE[matchedId] = pNum;
+            });
+            applySoldOut();
+          }catch(e){}
+        };
+
+        const old = document.getElementById(cbName);
+        if(old) old.remove();
+        const s = document.createElement("script");
+        s.id = cbName;
+        s.src = "https:" + SL + SL + "docs." + "google.com" + SL + "spreadsheets" + SL + "d" + SL + sh.id + SL + "gviz" + SL + "tq?tqx=responseHandler:" + cbName + "&gid=" + g + "&t=" + Date.now();
+        document.body.appendChild(s);
+      });
+    });
+  };
+
+  syncSoldOut();
+})();
+</script>
+<script>
+(function(){
+  const ID_BY_KEY = {};
+  CAFE_CATS.forEach(([,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+  Kiosks.forEach(([,,items]) => items.forEach(([id, name]) => {
+    ID_BY_KEY[id.toLowerCase()] = id.toLowerCase();
+    ID_BY_KEY[name.toLowerCase().trim()] = id.toLowerCase();
+  }));
+
+  const SOLD_KEYWORDS = ["sold", "sold out", "soldout", "out", "habis", "kosong", "unavailable", "tidak tersedia", "no", "false", "0"];
+
+  window.syncSoldOut = function(){
+    SOLD_OUT.clear();
+    let idx = 0;
+
+    MENU_SHEETS.forEach(sh => {
+      sh.gids.forEach(g => {
+        const cbName = "pemudaMenuLiveCb_" + (idx++);
+        window[cbName] = function(res){
+          try{
+            const rows = (res && res.table && res.table.rows) || [];
+            rows.forEach(r => {
+              const cells = (r.c || []).map(x => (x && x.v != null) ? String(x.v).trim() : "");
+              let matchedId = null;
+              for(const cell of cells){
+                const k = cell.toLowerCase();
+                if(ID_BY_KEY[k]){ matchedId = ID_BY_KEY[k]; break; }
+              }
+              if(!matchedId) return;
+
+              const isSold = cells.slice(1).some(v => SOLD_KEYWORDS.includes(v.toLowerCase()));
+              if(isSold) SOLD_OUT.add(matchedId);
+
+              const priceCell = cells.slice(1).find(v => /^\s*(rp)?\s*[\d.,]+\s*$/i.test(v) && Number(v.replace(/[^0-9]/g, "")) >= 500);
+              if(priceCell){
+                const pNum = Number(priceCell.replace(/[^0-9]/g, ""));
+                if(pNum > 0) LIVE_PRICE[matchedId] = pNum;
+              }
+            });
+            applySoldOut();
+          }catch(e){}
+        };
+
+        const old = document.getElementById(cbName);
+        if(old) old.remove();
+        const s = document.createElement("script");
+        s.id = cbName;
+        s.src = "https:" + SL + SL + "docs." + "google.com" + SL + "spreadsheets" + SL + "d" + SL + sh.id + SL + "gviz" + SL + "tq?tqx=responseHandler:" + cbName + "&gid=" + g + "&t=" + Date.now();
+        document.body.appendChild(s);
+      });
+    });
+  };
+
+  syncSoldOut();
+})();
+</script>
+
+</body>
+</html>

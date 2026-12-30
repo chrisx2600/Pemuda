@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pemuda Cafe & Food Court — Table Menus 1-50</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#f5f5f4;padding:16px;text-align:center}
+  .controls{margin:0 auto 16px;background:#fff;padding:12px 18px;border-radius:12px;
+    display:inline-flex;gap:12px;align-items:center;border:1px solid #d6d3d1}
+  button{padding:9px 16px;border-radius:8px;border:0;background:#059669;color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+  .sheet{width:210mm;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6mm;padding:6mm;background:#fff}
+  .cut-box{border:1px dashed #cbd5e1;border-radius:14px;padding:3.5mm;page-break-inside:avoid;break-inside:avoid}
+  .card{position:relative;background:#121212;border-radius:14px;padding:14px 10px 18px 16px;
+    display:flex;flex-direction:column;align-items:center;color:#fff;overflow:hidden}
+  .rings{position:absolute;left:-5px;top:14px;bottom:14px;display:flex;flex-direction:column;justify-content:space-between}
+  .ring{width:13px;height:13px;border-radius:50%;background:#cbd5e1}
+  .bowl{width:28px;height:24px;margin-bottom:4px}
+  .title{font-size:18px;font-weight:900;letter-spacing:1.5px;color:#f5e6c4;line-height:1.1}
+  .sub{font-size:7.5px;font-weight:700;letter-spacing:1px;color:#d6d3d1;margin:3px 0 7px}
+  .pill{background:#f5e6c4;color:#121212;font-size:10.5px;font-weight:900;letter-spacing:.8px;
+    padding:3px 16px;border-radius:99px;margin-bottom:11px}
+  .qr-circle{width:118px;height:118px;border-radius:50%;background:#fff;border:5px solid #f5e6c4;
+    display:flex;align-items:center;justify-content:center;padding:12px}
+  .qr-circle img{width:84px;height:84px;display:block}
+  @media print{
+    .controls{display:none}
+    body{background:#fff;padding:0}
+    .sheet{width:100%;padding:4mm;gap:5mm}
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <span><b>50 Table Cards Ready</b> (9 per A4 page)</span>
+  <button onclick="window.print()">Print / Save as PDF</button>
+</div>
+<div id="sheet" class="sheet"></div>
+
+<script>
+const sheet=document.getElementById("sheet"),sl=String.fromCharCode(47);
+for(let i=1;i<=50;i++){
+  const num=String(i).padStart(2,"0");
+  const url="https:"+sl+sl+"pemuda-menus"+".netlify.app"+sl+"?table="+num;
+  const qr="https:"+sl+sl+"api."+"qrserver.com"+sl+"v1"+sl+"create-qr-code"+sl+"?size=240x240&margin=4&data="+encodeURIComponent(url);
+  const box=document.createElement("div");box.className="cut-box";
+  box.innerHTML=`
+    <div class="card">
+      <div class="rings"><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div></div>
+      <svg class="bowl" viewBox="0 0 32 28"><path d="M11 3c0 2-1.5 2.5-1.5 4.5M16 2c0 2-1.5 2.5-1.5 4.5M21 3c0 2-1.5 2.5-1.5 4.5" stroke="#f5e6c4" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M5 12h22a11 11 0 0 1-22 0z" fill="#ea580c"/></svg>
+      <div class="title">MENU</div>
+      <div class="sub">CAFE • FOOD COURT</div>
+      <div class="pill">TABLE ${i}</div>
+      <div class="qr-circle"><img src="${qr}" alt="Table ${i}"></div>
+    </div>`;
+  sheet.appendChild(box);
+}
+</script>
+</body>
+</html>

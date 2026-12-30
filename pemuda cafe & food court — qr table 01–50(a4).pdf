@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pemuda Cafe & Eatery — Table QR Menus</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+  body{background:#f5f5f4;color:#18181b;padding:20px;text-align:center}
+  .controls{margin:0 auto 20px;background:#fff;padding:14px 18px;border-radius:12px;
+    display:inline-flex;flex-wrap:wrap;gap:12px;align-items:center;border:1px solid #d6d3d1}
+  input,button{padding:8px 12px;border-radius:8px;border:1px solid #d6d3d1;font-size:14px}
+  button{background:#18181b;color:#fff;font-weight:700;border:0;cursor:pointer}
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:800px;margin:0 auto}
+  .card{background:#fff;border:2px solid #18181b;border-radius:16px;padding:20px 16px;
+    page-break-inside:avoid;break-inside:avoid;display:flex;flex-direction:column;align-items:center}
+  .brand{font-size:13px;font-weight:900;letter-spacing:1.5px;color:#b45309;text-transform:uppercase}
+  .title{font-size:24px;font-weight:900;margin:4px 0 2px;color:#18181b}
+  .sub{font-size:12px;color:#52525b;font-weight:600}
+  .qr-wrap{background:#fff;border:2px solid #e7e5e4;border-radius:12px;padding:10px;margin:12px 0}
+  .qr-wrap img{width:170px;height:170px;display:block}
+  .steps{font-size:11px;color:#3f3f46;line-height:1.45;max-width:260px;margin-bottom:8px}
+  .url{font-size:10px;color:#71717a;font-family:monospace}
+  @media print{
+    .controls{display:none}
+    body{background:#fff;padding:0}
+    .grid{gap:12px;max-width:100%}
+    .card{border:1.5px solid #18181b;padding:16px 12px}
+  }
+</style>
+</head>
+<body>
+<div class="controls">
+  <label>Tables: <input id="cnt" type="number" value="20" min="1" max="100" style="width:70px"></label>
+  <button onclick="build()">Generate</button>
+  <button onclick="window.print()" style="background:#059669">Print / Save PDF</button>
+</div>
+<div id="grid" class="grid"></div>
+
+<script>
+function build(){
+  const g=document.getElementById("grid");
+  const n=Number(document.getElementById("cnt").value)||20;
+  const sl=String.fromCharCode(47);
+  g.innerHTML="";
+  for(let i=1;i<=n;i++){
+    const num=String(i).padStart(2,"0");
+    const url="https:"+sl+sl+"pemuda-menus.netlify.app"+sl+"?table="+num;
+    const qr="https:"+sl+sl+"api."+"qrserver.com"+sl+"v1"+sl+"create-qr-code"+sl+"?size=260x260&margin=10&data="+encodeURIComponent(url);
+    const c=document.createElement("div");
+    c.className="card";
+    c.innerHTML=`
+      <div class="brand">PEMUDA CAFE &amp; EATERY</div>
+      <div class="title">TABLE ${num}</div>
+      <div class="sub">Scan untuk Menu, Order &amp; Reservasi</div>
+      <div class="qr-wrap"><img src="${qr}" alt="QR Table ${num}"></div>
+      <div class="steps">
+        1. Buka kamera HP &amp; arahkan ke QR Code<br>
+        2. Tap link <b>pemuda-menus.netlify.app</b><br>
+        3. Pilih menu Cafe / Stalls &amp; kirim via WhatsApp
+      </div>
+      <div class="url">${url}</div>
+    `;
+    g.appendChild(c);
+  }
+}
+build();
+</script>
+</body>
+</html>

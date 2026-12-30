@@ -1,0 +1,118 @@
+id,tenant,name,status
+a0,Cafe (Promo),Cheese Cake & Coffee (Americano),available
+a02,Cafe (Promo),Strawberry CheeseCake (Americano),available
+a03,Cafe (Promo),Blueberry CheeseCake (Americano),available
+a04,Cafe (Promo),Chocolate CheeseCake (Americano),available
+a05,Cafe (Promo),Lemon CheeseCake (Americano),available
+a06,Cafe (Promo),Oreo CheeseCake (Americano),available
+a07,Cafe (Promo),Cheese Cake & Coffee (Cappucino),available
+a08,Cafe (Promo),Strawberry CheeseCake (Cappucino),available
+a09,Cafe (Promo),Blueberry CheeseCake (Cappucino),available
+a010,Cafe (Promo),Chocolate CheeseCake (Cappucino),available
+a011,Cafe (Promo),Lemon CheeseCake (Cappucino),available
+a012,Cafe (Promo),Oreo CheeseCake (Cappucino),available
+c1,Cafe (Coffee Based),Expresso,available
+c2,Cafe (Coffee Based),Americano,available
+c3,Cafe (Coffee Based),Latte,available
+c4,Cafe (Coffee Based),Cappucino,available
+c5,Cafe (Coffee Based),Brown Sugar Latte,available
+c6,Cafe (Coffee Based),Vanilla Latte,available
+c7,Cafe (Coffee Based),Banana Foam Coffee,available
+c8,Cafe (Coffee Based),Berry Cloud Presso,available
+c9,Cafe (Coffee Based),Tropical Cloud Latte,available
+c10,Cafe (Coffee Based),Vanilla Latte (2),available
+c11,Cafe (Coffee Based),Banana Foam Coffee (2),available
+c12,Cafe (Coffee Based),Berry Cloud Presso (2),available
+c13,Cafe (Coffee Based),Tropical Cloud,available
+c14,Cafe (Coffee Based),Orange Fizz Presso,available
+c15,Cafe (Coffee Based),Mont Blanc,available
+c16,Cafe (Manual Brew),Vietnam Drip,available
+c17,Cafe (Manual Brew),Pour Over,available
+c18,Cafe (Manual Brew),Japanese,available
+c19,Cafe (Manual Brew),Aeropress,available
+c20,Cafe (Non-Coffee),Pure Chocolate,available
+c21,Cafe (Non-Coffee),Choco Banana,available
+c22,Cafe (Non-Coffee),Matcha Latte,available
+c23,Cafe (Non-Coffee),Matcha Berry,available
+c24,Cafe (Non-Coffee),Chocoberry Foam,available
+c25,Cafe (Tea Based),Black Tea,available
+c26,Cafe (Tea Based),Lychee Tea,available
+c27,Cafe (Tea Based),Lemon Tea,available
+c28,Cafe (Tea Based),Peach Tea,available
+c29,Cafe (Tea Based),Coconut Tea,available
+c30,Cafe (MockTail),Strawberry Mojito,available
+c31,Cafe (MockTail),Citrus Pop,available
+c32,Cafe (MockTail),Lychee Breeze,available
+c33,Cafe (Juice),Tropical Lime,available
+c34,Cafe (Juice),Jus Mangga,available
+c35,Cafe (Juice),Jus Strawberry,available
+c36,Cafe (Juice),Jus Alpukat,available
+c37,Cafe (Juice),Jus Jeruk Peras,available
+c38,Cafe (Juice),Jus Jambu Merah,available
+c39,Cafe (Juice),Jus Buah Naga,available
+c40,Cafe (Juice),Jus Semangka,available
+c41,Cafe (Es Serut),Sop Buah,available
+c42,Cafe (Es Serut),Es Teler,available
+c43,Cafe (Es Serut),Es Suret,available
+c44,Cafe (Es Serut),Es Durian,available
+c45,Cafe (Es Serut),Mineral Water,available
+a2,Cafe (Dessert),Strawberry CheeseCake,available
+a3,Cafe (Dessert),Lemon CheeseCake,available
+a4,Cafe (Dessert),Chocolate CheeseCake,available
+a5,Cafe (Dessert),Blueberry CheeseCake,available
+a6,Cafe (Dessert),Oreo CheeseCake,available
+s1,Kiosk 1 — Diety Grill,Beef Grill Sirloin 100g + Bawang Bombai BBQ,available
+s2,Kiosk 1 — Diety Grill,Beef Grill Tenderloin 100g + Bawang Bombai BBQ,available
+s3,Kiosk 1 — Diety Grill,Beef Grill Saikoro 100g + Bawang Bombai BBQ,available
+s4,Kiosk 1 — Diety Grill,Beef Grill Wagyu 100g + Bawang Bombai BBQ,available
+s5,Kiosk 1 — Diety Grill,Chicken Grill 100g + Bawang Bombai BBQ,available
+s6,Kiosk 1 — Diety Grill,Paket Kenyang Banget (Sirloin 100g Chicken 200g 2 Nasi),available
+s7,Kiosk 1 — Diety Grill,Paket Kenyang Banget (Sirloin 100g Chicken 250g 2 Nasi),available
+s8,Kiosk 1 — Diety Grill,Paket Kenyang Banget Aja (Sirloin 100g Chicken 200g),available
+s9,Kiosk 1 — Diety Grill,Paket Kenyang Banget Banget (Mozarella 2 Ice Teh 2 Nasi),available
+s10,Kiosk 1 — Diety Grill,Paket Asik Aja (Sirloin 200g Chicken 200g 3-4 Nasi),available
+s11,Kiosk 1 — Diety Grill,Paket Kenyang Banget (Sirloin 200g Chicken 300g 3-4 Nasi),available
+s12,Kiosk 1 — Diety Grill,Paket Kenyang Banget Premium (Sirloin 100g Chicken 200g),available
+s13,Kiosk 1 — Diety Grill,Paket Premium 1 (5-6 Org: Wagyu Sirloin Tenderloin),available
+s14,Kiosk 1 — Diety Grill,Paket Premium 2 (5-6 Org: Wagyu Chicken 400g Enoki),available
+s15,Kiosk 1 — Diety Grill,Paket Premium 3 (6-7 Org: Wagyu Sirloin 300g Chicken 500g),available
+s16,Kiosk 2 — Sego Sambal Ghania,Sego Sambel Cumi Cumi,available
+s17,Kiosk 2 — Sego Sambal Ghania,Sego Ceker Tanpa Tulang,available
+s18,Kiosk 2 — Sego Sambal Ghania,Sego Sambel Ayam Suwir,available
+s19,Kiosk 2 — Sego Sambal Ghania,Sego Sambel Ati Ampela,available
+s20,Kiosk 2 — Sego Sambal Ghania,Sego Sambel Ikan Tongkol,available
+s21,Kiosk 2 — Sego Sambal Ghania,Sego Sambel Kulit,available
+s22,Kiosk 2 — Sego Sambal Ghania,Mix Platter,available
+s23,Kiosk 2 — Sego Sambal Ghania,Paket Nugget,available
+s24,Kiosk 2 — Sego Sambal Ghania,Paket Lele Goreng,available
+s25,Kiosk 2 — Sego Sambal Ghania,Atiampela Goreng,available
+s26,Kiosk 2 — Sego Sambal Ghania,Kepala Ayam,available
+s27,Kiosk 2 — Sego Sambal Ghania,Telor Dadar,available
+s28,Kiosk 3 — Kulina,French Fries,available
+s29,Kiosk 3 — Kulina,Wedges,available
+s30,Kiosk 3 — Kulina,Mix Platter,available
+s31,Kiosk 3 — Kulina,(R) Chicken Steak Kulina Sauce,available
+s32,Kiosk 3 — Kulina,(L) Chicken Steak Kulina Sauce,available
+s33,Kiosk 3 — Kulina,(R) Chicken Crispy,available
+s34,Kiosk 3 — Kulina,(L) Chicken Crispy,available
+s35,Kiosk 3 — Kulina,Chicken Kulina Rice Bowl,available
+s36,Kiosk 3 — Kulina,Nasi Putih,available
+s37,Kiosk 4 — Ayam Rempah Saraya,Ayam Negeri (Nasi + Ayam Goreng Rempah 1/8 + Sambal),available
+s38,Kiosk 4 — Ayam Rempah Saraya,Ayam Kampung (Nasi + Ayam Goreng Rempah 1/4 + Sambal),available
+s39,Kiosk 4 — Ayam Rempah Saraya,Ayam Negeri (Ala Carte),available
+s40,Kiosk 4 — Ayam Rempah Saraya,Ayam Kampung (Ala Carte),available
+s42,Kiosk 4 — Ayam Rempah Saraya,Ayam Negeri Eropa (Ala Carte),available
+s43,Kiosk 4 — Ayam Rempah Saraya,Ayam Negeri (Nasi + Ayam Panggang 1/4 Saus Tauco + Acar),available
+s44,Kiosk 4 — Ayam Rempah Saraya,Ayam Negeri Oriental (Ala Carte),available
+s45,Kiosk 4 — Ayam Rempah Saraya,Roasted Mix Vegetables,available
+s46,Kiosk 4 — Ayam Rempah Saraya,Roasted Potato,available
+s47,Kiosk 4 — Ayam Rempah Saraya,Sop Ayam Rempah,available
+s48,Kiosk 4 — Ayam Rempah Saraya,Nasi Kukus Ayam,available
+s49,Kiosk 4 — Ayam Rempah Saraya,Repela Ati,available
+s50,Kiosk 4 — Ayam Rempah Saraya,Tempe Goreng,available
+s51,Kiosk 4 — Ayam Rempah Saraya,Tahu Goreng,available
+s52,Kiosk 4 — Ayam Rempah Saraya,Nasi Putih,available
+s53,Kiosk 4 — Ayam Rempah Saraya,Sambal,available
+s54,Kiosk 4 — Ayam Rempah Saraya,Ayam Panggang Rempah Eropa (1 Ekor),available
+s55,Kiosk 4 — Ayam Rempah Saraya,Ayam Panggang Rempah Oriental (1 Ekor),available
+s56,Kiosk 4 — Ayam Rempah Saraya,Ayam Goreng Rempah Indonesia (1 Ekor),available
