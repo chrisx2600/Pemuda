@@ -535,12 +535,12 @@ applyLang();syncSoldOut();syncReservations();
 <script>
 (function(){
   const IG_USER = "pemuda_cafeandeatery";
-  const TT_USER = "pemuda_cafeandeatery/";
+  const TT_USER = "@pemuda_cafe_eatery";
   const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
   const BLACKOUTS = new Set(["2026-12-31", "2027-01-01"]);
   let CURRENT_RATING = 0;
 
-  // 1. Blackout Date Blocker (Dec 31 + Jan 1 + Sheet)
+  // 1. Blackout Date Blocker (Dec 31 + Jan 1)
   function isBlockedDate(v){
     const d = String(v || "").trim();
     return Boolean(d && (BLACKOUTS.has(d) || d.endsWith("-12-31")));
@@ -636,7 +636,7 @@ applyLang();syncSoldOut();syncReservations();
     const raw = el("revText").value.trim();
     let txt = raw, url = GOOGLE_REVIEW_URL;
     if(p === "ig"){ txt = (raw ? raw + " " : "") + "@" + IG_USER; url = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL; }
-    if(p === "tt"){ txt = (raw ? raw + " " : "") + "@" + TT_USER; url = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER; }
+    if(p === "tt"){ txt = (raw ? raw + " " : "") + "@" + TT_USER; url = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER + SL; }
     if(txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
     window.open(url, "_blank");
   };
@@ -646,4 +646,3 @@ applyLang();syncSoldOut();syncReservations();
 </script>
 </body>
 </html>
-
