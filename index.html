@@ -422,6 +422,95 @@ applyLang();syncSoldOut();syncReservations();
 </script>
 <script>
 (function(){
+  // === 1. BLACKOUT DATES (DECEMBER 31 + GOOGLE SHEET) ===
+  const MANUAL_BLACKOUTS = new Set(["2026-12-31"]);
+  const SHEET_BLACKOUTS = new Set();
+
+  function parseAnySheetDate(raw){
+    const s = String(raw || "").trim();
+    const gviz = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
+    if(gviz){
+      return gviz[1] + "-" + String(Number(gviz[2]) + 1).padStart(2, "0") + "-" + String(Number(gviz[3])).padStart(2, "0");
+    }
+    return normDateStr(s);
+  }
+
+  function isBlackout(dateStr){
+    const d = parseAnySheetDate(dateStr);
+    return Boolean(d && (MANUAL_BLACKOUTS.has(d) || SHEET_BLACKOUTS.has(d) || d.endsWith("-12-31")));
+  }
+
+  function enforceBlackoutUI(){
+    const dateInput = el("rDate");
+    const capWarn = el("resCapWarning");
+    if(!dateInput) return false;
+    const val = dateInput.value;
+    if(val && isBlackout(val)){
+      if(capWarn){
+        capWarn.style.display = "block";
+        capWarn.textContent = (LANG === "en")
+          ? "⚠️ " + val + " is closed / unavailable for reservations (Blackout Date)."
+          : "⚠️ Tanggal " + val + " tutup / tidak tersedia untuk reservasi (Blackout Date).";
+      }
+      if(el("resPayInfo")) el("resPayInfo").style.display = "none";
+      if(el("resLockedNotice")) el("resLockedNotice").style.display = "none";
+      if(el("rBtn")) el("rBtn").style.display = "none";
+      return true;
+    }
+    return false;
+  }
+
+  if(el("rDate")){
+    el("rDate").addEventListener("input", enforceBlackoutUI);
+    el("rDate").addEventListener("change", enforceBlackoutUI);
+  }
+
+  const prevUpdateResGate = window.updateResGate;
+  window.updateResGate = function(){
+    if(enforceBlackoutUI()) return;
+    if(prevUpdateResGate) prevUpdateResGate();
+  };
+
+  const prevBookTable = window.bookTable;
+  window.bookTable = async function(){
+    if(enforceBlackoutUI()){
+      alert(LANG === "en" ? "This date is blacked out." : "Tanggal ini tidak tersedia untuk reservasi.");
+      return;
+    }
+    if(prevBookTable) return prevBookTable();
+  };
+
+  window.pemudaResCallback = function(res){
+    try{
+      SHEET_BLACKOUTS.clear();
+      const rows = (res && res.table && res.table.rows) || [];
+      const parsed = [];
+      rows.forEach(r => {
+        const cells = (r.c || []).map(x => x && x.v != null ? String(x.v).trim() : "");
+        let date = "", time = "", area = "", status = "";
+        const isBlk = cells.some(v => /blackout|closed|tutup/i.test(v));
+        cells.forEach((v, idx) => {
+          if(!date && (/^Date\(\d{4},\s*\d{1,2},\s*\d{1,2}\)/.test(v) || /^\d{4}-\d{2}-\d{2}|^\d{1,2}\/\d{1,2}\/\d{4}/.test(v))){
+            if(isBlk || idx > 0) date = parseAnySheetDate(v);
+          } else if(!time && /^\d{1,2}:\d{2}/.test(v) && !v.includes("/")){
+            time = v;
+          } else if(!area && /(Indoor AC|Terrace|Room 3|VIP Room)/i.test(v)){
+            area = v;
+          } else if(!status && /^(Confirmed|Pending|Cancelled|Batal)$/i.test(v)){
+            status = v.toLowerCase();
+          }
+        });
+        if(isBlk && date) SHEET_BLACKOUTS.add(date);
+        else if(date && area && timeToMins(time) >= 0) parsed.push({ date, time, startMins: timeToMins(time), area, status });
+      });
+      EXISTING_RES = parsed;
+      updateResGate();
+    }catch(e){}
+  };
+  syncReservations();
+  updateResGate();
+
+  // === 2. REVIEW TAB & SOCIAL LINKS ===
   const IG_USER = "pemuda_cafeandeatery";
   const TT_USER = "christopherjack801";
   const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
