@@ -165,6 +165,15 @@ const RES_URL="https:"+SL+SL+"script."+"google.com"+SL+"macros"+SL+"s"+SL+DEPLOY
 
 const SOLD_OUT=new Set(),LIVE_PRICE={},cart={};
 let EXISTING_RES=[],LANG="id";
+let EXISTING_RES=[],LANG="id";
+const BLACKOUT_DATES = [
+  "2026-12-31", // Format: YYYY-MM-DD (Tahun-Bulan-Tanggal)
+  "2027-01-01"
+];
+function isBlackoutDate(dateStr){
+  return BLACKOUT_DATES.includes(normDateStr(dateStr));
+}
+
 const rp=n=>"Rp "+Number(n).toLocaleString("id-ID"),el=id=>document.getElementById(id);
 
 function maxPaxFor(a){return a.includes("1 & 2")?16:(a.includes("VIP Room 1")||a.includes("VIP Room 2"))?8:a.includes("Room 3")?12:a.includes("Terrace")?24:100;}
@@ -344,8 +353,21 @@ function updateResGate(){
 async function bookTable(){
   const area=el("rArea").value,pax=Number(el("rPax").value)||0,maxPax=maxPaxFor(area),fee=(area.includes("VIP")||area.includes("Room 3"))?100000:0;
   if(pax>maxPax)return alert("Kapasitas maksimal "+area+" adalah "+maxPax+" orang.");
+  if(isBlackoutDate(date)){
+    capWarn.style.display="block";
+    capWarn.textContent = LANG==="id"
+      ? "⚠️ Tanggal " + date + " tutup / tidak tersedia untuk reservasi (Blackout Date)."
+      : "⚠️ Date " + date + " is closed / unavailable for reservations (Blackout Date).";
+    payInfo.style.display="none";
+    locked.style.display="none";
+    btn.style.display="none";
+    return;
+  }
+
   const d={name:el("rName").value.trim(),wa:el("rWa").value.trim(),date:el("rDate").value,time:el("rTime").value,pax:pax,area:area,notes:el("rNote").value.trim(),status:"Confirmed",payment:el("rPay").value,fee:fee};
   if(!d.name||!d.wa||!d.date||!d.time||pax<1)return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
+  if(isBlackoutDate(d.date)) return alert("Tanggal " + d.date + " tidak tersedia untuk reservasi.");
+
   if(checkResConflict(d.date,d.time,d.area))return alert("Jadwal sudah terisi, silakan pilih jam atau area lain.");
 
   const resFile=el("resReceiptInput").files&&el("resReceiptInput").files[0];
