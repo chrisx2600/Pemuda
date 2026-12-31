@@ -530,5 +530,99 @@ applyLang();syncSoldOut();syncReservations();
   };
 })();
 </script>
+<script>
+(function(){
+  const MANUAL_BLACKOUTS = new Set(["2026-12-31"]);
+  const SHEET_BLACKOUTS = new Set();
+
+  function parseAnySheetDate(raw){
+    const s = String(raw || "").trim();
+    const gviz = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
+    if(gviz){
+      const y = gviz[1];
+      const m = String(Number(gviz[2]) + 1).padStart(2, "0");
+      const d = String(Number(gviz[3])).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+    return normDateStr(s);
+  }
+
+  function isDateBlackedOut(dateStr){
+    const d = parseAnySheetDate(dateStr);
+    return MANUAL_BLACKOUTS.has(d) || SHEET_BLACKOUTS.has(d);
+  }
+
+  const origUpdateResGate = window.updateResGate;
+  window.updateResGate = function(){
+    const dateVal = el("rDate") ? el("rDate").value : "";
+    const capWarn = el("resCapWarning");
+    if(dateVal && isDateBlackedOut(dateVal)){
+      if(capWarn){
+        capWarn.style.display = "block";
+        capWarn.textContent = LANG === "id"
+          ? "⚠️ Tanggal " + dateVal + " tutup / tidak menerima reservasi (Blackout Date)."
+          : "⚠️ " + dateVal + " is closed / unavailable for reservations (Blackout Date).";
+      }
+      if(el("resPayInfo")) el("resPayInfo").style.display = "none";
+      if(el("resLockedNotice")) el("resLockedNotice").style.display = "none";
+      if(el("rBtn")) el("rBtn").style.display = "none";
+      return;
+    }
+    if(origUpdateResGate) origUpdateResGate();
+  };
+
+  const origCheckResConflict = window.checkResConflict;
+  window.checkResConflict = function(date, time, area){
+    if(isDateBlackedOut(date)) return { date: date, time: "FULL DAY", area: area };
+    return origCheckResConflict ? origCheckResConflict(date, time, area) : null;
+  };
+
+  window.syncReservations = function(){
+    window.pemudaResCallback = function(res){
+      try{
+        SHEET_BLACKOUTS.clear();
+        const rows = (res && res.table && res.table.rows) || [];
+        const parsed = [];
+        rows.forEach(r => {
+          const cells = (r.c || []).map(x => x && x.v != null ? String(x.v).trim() : "");
+          let date = "", time = "", area = "", status = "";
+          const isBlackoutRow = cells.some(v => /^(BLACKOUT|CLOSED|TUTUP)$/i.test(v));
+
+          cells.forEach((v, idx) => {
+            if(!date && (/^Date\(\d{4},\s*\d{1,2},\s*\d{1,2}\)/.test(v) || /^\d{4}-\d{2}-\d{2}|^\d{1,2}\/\d{1,2}\/\d{4}/.test(v))){
+              if(isBlackoutRow || idx > 0) date = parseAnySheetDate(v);
+            } else if(!time && /^\d{1,2}:\d{2}/.test(v) && !v.includes("/")){
+              time = v;
+            } else if(!area && /(Indoor AC|Terrace|Room 3|VIP Room)/i.test(v)){
+              area = v;
+            } else if(!status && /^(Confirmed|Pending|Cancelled|Batal)$/i.test(v)){
+              status = v.toLowerCase();
+            }
+          });
+
+          if(isBlackoutRow && date){
+            SHEET_BLACKOUTS.add(date);
+          } else if(date && area && timeToMins(time) >= 0){
+            parsed.push({ date, time, startMins: timeToMins(time), area, status });
+          }
+        });
+        EXISTING_RES = parsed;
+        updateResGate();
+      }catch(e){}
+    };
+
+    const old = el("resSyncScript");
+    if(old) old.remove();
+    const s = document.createElement("script");
+    s.id = "resSyncScript";
+    s.src = "https:" + SL + SL + "docs." + "google.com" + SL + "spreadsheets" + SL + "d" + SL + RES_SHEET_ID + SL + "gviz" + SL + "tq?tqx=responseHandler:pemudaResCallback&gid=0&t=" + Date.now();
+    document.body.appendChild(s);
+  };
+
+  syncReservations();
+  updateResGate();
+})();
+</script>
+
 </body>
 </html>
