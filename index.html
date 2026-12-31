@@ -354,10 +354,11 @@ function updateResGate(){
 async function bookTable(){
   const area=el("rArea").value,pax=Number(el("rPax").value)||0,maxPax=maxPaxFor(area),fee=(area.includes("VIP")||area.includes("Room 3"))?100000:0;
   if(pax>maxPax)return alert("Kapasitas maksimal "+area+" adalah "+maxPax+" orang.");
-  if(isBlackoutDate(date)){
-    capWarn.style.display="block";
-    capWarn.textContent = LANG==="id"
-      ? "⚠️ Tanggal " + date + " tutup / tidak tersedia untuk reservasi (Blackout Date)."
+
+  const d={name:el("rName").value.trim(),wa:el("rWa").value.trim(),date:el("rDate").value,time:el("rTime").value,pax:pax,area:area,notes:el("rNote").value.trim(),status:"Confirmed",payment:el("rPay").value,fee:fee};
+  if(!d.name||!d.wa||!d.date||!d.time||pax<1)return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
+  if(isBlackoutDate(d.date)) return alert("Tanggal " + d.date + " tidak tersedia untuk reservasi.");
+
       : "⚠️ Date " + date + " is closed / unavailable for reservations (Blackout Date).";
     payInfo.style.display="none";
     locked.style.display="none";
@@ -424,7 +425,7 @@ applyLang();syncSoldOut();syncReservations();
 <script>
 (function(){
   const IG_USER = "pemuda_cafeandeatery";
-  const TT_USER = "pemuda_cafeandeatery";
+  const TT_USER = "pemuda_cafe_eatery";
   const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
   const BLACKOUTS = new Set(["2026-12-31", "2027-01-01"]);
   let CURRENT_RATING = 0;
