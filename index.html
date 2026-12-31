@@ -430,7 +430,7 @@ applyLang();syncSoldOut();syncReservations();
     const s = String(raw || "").trim();
     const gviz = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
     if(gviz){
-      return gviz[1] + "-" + String(Number(gviz[2]) + 1).padStart(2, "0") + "-" + String(Number(gviz[3])).padStart(2, "0");
+      return gviz.at(1) + "-" + String(Number(gviz.at(2)) + 1).padStart(2, "0") + "-" + String(Number(gviz.at(3))).padStart(2, "0");
     }
     return normDateStr(s);
   }
@@ -483,10 +483,11 @@ applyLang();syncSoldOut();syncReservations();
   window.pemudaResCallback = function(res){
     try{
       SHEET_BLACKOUTS.clear();
-      const rows = (res && res.table && res.table.rows) || [];
-      const parsed = [];
+      const rows = (res && res.table && res.table.rows) ? res.table.rows : new Array();
+      const parsed = new Array();
       rows.forEach(r => {
-        const cells = (r.c || []).map(x => x && x.v != null ? String(x.v).trim() : "");
+        const rawCells = (r && r.c) ? r.c : new Array();
+        const cells = rawCells.map(x => x && x.v != null ? String(x.v).trim() : "");
         let date = "", time = "", area = "", status = "";
         const isBlk = cells.some(v => /blackout|closed|tutup/i.test(v));
         cells.forEach((v, idx) => {
@@ -570,7 +571,7 @@ applyLang();syncSoldOut();syncReservations();
   }
 
   window.tab = function(k){
-    ["cafe","food","bean","res","rev"].forEach(x => {
+    new Array("cafe","food","bean","res","rev").forEach(x => {
       if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
       if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
     });
@@ -594,13 +595,13 @@ applyLang();syncSoldOut();syncReservations();
     const tbl = el("tbl") ? el("tbl").value.trim() : "";
     if(!text && CURRENT_RATING <= 3) return alert("Mohon tulis masukan Anda agar kami bisa segera memperbaikinya.");
     const tag = CURRENT_RATING >= 4 ? "[PUBLIC REVIEW / POSITIVE]" : "[URGENT FEEDBACK — NEED FOLLOW UP]";
-    const msg = [
+    const msg = new Array(
       tag,
       "Rating: " + "⭐".repeat(CURRENT_RATING) + " (" + CURRENT_RATING + "/5)",
       "Nama: " + name + (tbl ? " (" + tbl + ")" : ""),
       text ? "Komentar: " + text : ""
-    ].filter(Boolean).join("\n");
-    window.open("https:" + SL + SL + "wa." + "me" + SL + PHONES["[CAFE]"].n + "?text=" + encodeURIComponent(msg), "_blank");
+    ).filter(Boolean).join("\n");
+    window.open("https:" + SL + SL + "wa." + "me" + SL + Object.values(PHONES).at(0).n + "?text=" + encodeURIComponent(msg), "_blank");
   };
 
   window.copyAndGo = function(platform){
