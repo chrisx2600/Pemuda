@@ -354,23 +354,9 @@ function updateResGate(){
 async function bookTable(){
   const area=el("rArea").value,pax=Number(el("rPax").value)||0,maxPax=maxPaxFor(area),fee=(area.includes("VIP")||area.includes("Room 3"))?100000:0;
   if(pax>maxPax)return alert("Kapasitas maksimal "+area+" adalah "+maxPax+" orang.");
-
   const d={name:el("rName").value.trim(),wa:el("rWa").value.trim(),date:el("rDate").value,time:el("rTime").value,pax:pax,area:area,notes:el("rNote").value.trim(),status:"Confirmed",payment:el("rPay").value,fee:fee};
   if(!d.name||!d.wa||!d.date||!d.time||pax<1)return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
-  if(isBlackoutDate(d.date)) return alert("Tanggal " + d.date + " tidak tersedia untuk reservasi.");
-
-      : "⚠️ Date " + date + " is closed / unavailable for reservations (Blackout Date).";
-    payInfo.style.display="none";
-    locked.style.display="none";
-    btn.style.display="none";
-    return;
-  }
-
-  const d={name:el("rName").value.trim(),wa:el("rWa").value.trim(),date:el("rDate").value,time:el("rTime").value,pax:pax,area:area,notes:el("rNote").value.trim(),status:"Confirmed",payment:el("rPay").value,fee:fee};
-  if(!d.name||!d.wa||!d.date||!d.time||pax<1)return alert("Lengkapi Nama, WA, Tanggal, Jam, dan Jumlah Orang.");
-  if(isBlackoutDate(d.date)) return alert("Tanggal " + d.date + " tidak tersedia untuk reservasi.");
-
-  if(checkResConflict(d.date,d.time,d.area))return alert("Jadwal sudah terisi, silakan pilih jam atau area lain.");
+  if(isBlackoutDate(d.date))return alert("Tanggal "+d.date+" tidak tersedia untuk reservasi.");
 
   const resFile=el("resReceiptInput").files&&el("resReceiptInput").files[0];
   el("rBtn").disabled=true;
@@ -426,11 +412,10 @@ applyLang();syncSoldOut();syncReservations();
 (function(){
   const IG_USER = "pemuda_cafeandeatery";
   const TT_USER = "pemuda_cafe_eatery";
-  const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
+  const GOOGLE_REVIEW_URL = "https://share.google";
   const BLACKOUTS = new Set(["2026-12-31", "2027-01-01"]);
   let CURRENT_RATING = 0;
 
-  // 1. Blackout Date Blocker (Dec 31 + Jan 1 + Sheet)
   function isBlockedDate(v){
     const d = String(v || "").trim();
     return Boolean(d && (BLACKOUTS.has(d) || d.endsWith("-12-31")));
@@ -468,119 +453,6 @@ applyLang();syncSoldOut();syncReservations();
     if(origBook) return origBook();
   };
 
-  // 2. Review Tab + Social Share
-  const nav = document.querySelector("header nav");
-  if(nav && !el("t-rev")){
-    const b = document.createElement("button");
-    b.id = "t-rev"; b.textContent = "Review";
-    b.onclick = () => tab("rev");
-    nav.appendChild(b);
-  }
-
-  const main = document.querySelector("main");
-  if(main && !el("s-rev")){
-    const sec = document.createElement("div");
-    sec.id = "s-rev"; sec.className = "sec";
-    sec.innerHTML = `
-      <h3>Kritik, Saran &amp; Review</h3>
-      <div class="st-box" style="background:#fff">
-        <p style="margin:0 0 8px;font-size:12px;color:#52525b">Beri rating pengalaman Anda hari ini:</p>
-        <div id="starRow" style="display:flex;gap:8px;font-size:28px;cursor:pointer;margin-bottom:8px">
-          <span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
-        </div>
-        <input id="revName" placeholder="Nama Anda (Opsional)">
-        <textarea id="revText" rows="3" placeholder="Tulis komentar, saran, atau menu favorit Anda..."></textarea>
-        <button id="revSendBtn" class="wa" onclick="submitReview()">Kirim Masukan via WhatsApp</button>
-        <div id="socialShareBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;text-align:center">
-          <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu share review Anda:</div>
-          <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%;margin-bottom:6px">📍 Copy &amp; Google Review</button>
-          <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%;margin-bottom:6px">📸 Copy &amp; Instagram (@${IG_USER})</button>
-          <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%">🎵 Copy &amp; TikTok (@${TT_USER})</button>
-        </div>
-      </div>`;
-    main.appendChild(sec);
-  }
-
-  window.tab = function(k){
-    new Array("cafe","food","bean","res","rev").forEach(x => {
-      if(el("t-"+x)) el("t-"+x).classList.toggle("active", x === k);
-      if(el("s-"+x)) el("s-"+x).classList.toggle("active", x === k);
-    });
-  };
-
-  window.setRating = function(n){
-    CURRENT_RATING = n;
-    el("starRow").querySelectorAll("span").forEach((s,i)=>{ s.textContent = i < n ? "★" : "☆"; s.style.color = i < n ? "#f59e0b" : "#a1a1aa"; });
-    el("socialShareBox").style.display = n >= 4 ? "block" : "none";
-    if(n >= 4) el("pickedStarCount").textContent = n;
-  };
-
-  window.submitReview = function(){
-    if(!CURRENT_RATING) return alert("Pilih bintang 1–5 terlebih dahulu.");
-    const name = el("revName").value.trim() || "Tamu", text = el("revText").value.trim();
-    const msg = "Rating: " + CURRENT_RATING + "/5\nNama: " + name + (text ? "\nKomentar: " + text : "");
-    window.open("https:" + SL + SL + "wa." + "me" + SL + Object.values(PHONES).at(0).n + "?text=" + encodeURIComponent(msg), "_blank");
-  };
-
-  window.copyAndGo = function(p){
-    const raw = el("revText").value.trim();
-    let txt = raw, url = GOOGLE_REVIEW_URL;
-    if(p === "ig"){ txt = (raw ? raw + " " : "") + "@" + IG_USER; url = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL; }
-    if(p === "tt"){ txt = (raw ? raw + " " : "") + "@" + TT_USER; url = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER; }
-    if(txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
-    window.open(url, "_blank");
-  };
-
-  updateResGate();
-})();
-</script>
-<script>
-(function(){
-  const IG_USER = "pemuda_cafeandeatery";
-  const TT_USER = "pemuda_cafe_eatery";
-  const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
-  const BLACKOUTS = new Set(["2026-12-31", "2027-01-01"]);
-  let CURRENT_RATING = 0;
-
-  // 1. Blackout Date Blocker (Dec 31 + Jan 1)
-  function isBlockedDate(v){
-    const d = String(v || "").trim();
-    return Boolean(d && (BLACKOUTS.has(d) || d.endsWith("-12-31")));
-  }
-
-  function checkBlackout(){
-    const inp = el("rDate"), warn = el("resCapWarning");
-    if(!inp || !isBlockedDate(inp.value)) return false;
-    if(warn){
-      warn.style.display = "block";
-      warn.textContent = (LANG === "en")
-        ? "⚠️ " + inp.value + " is closed for reservations (Blackout Date)."
-        : "⚠️ Tanggal " + inp.value + " tutup untuk reservasi (Blackout Date).";
-    }
-    if(el("resPayInfo")) el("resPayInfo").style.display = "none";
-    if(el("resLockedNotice")) el("resLockedNotice").style.display = "none";
-    if(el("rBtn")) el("rBtn").style.display = "none";
-    return true;
-  }
-
-  if(el("rDate")){
-    el("rDate").addEventListener("input", checkBlackout);
-    el("rDate").addEventListener("change", checkBlackout);
-  }
-
-  const origGate = window.updateResGate;
-  window.updateResGate = function(){
-    if(checkBlackout()) return;
-    if(origGate) origGate();
-  };
-
-  const origBook = window.bookTable;
-  window.bookTable = async function(){
-    if(checkBlackout()) return alert("Tanggal ini tutup untuk reservasi.");
-    if(origBook) return origBook();
-  };
-
-  // 2. Review Tab + Social Share
   const nav = document.querySelector("header nav");
   if(nav && !el("t-rev")){
     const b = document.createElement("button");
