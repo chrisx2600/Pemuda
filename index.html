@@ -165,7 +165,7 @@ const RES_URL="https:"+SL+SL+"script."+"google.com"+SL+"macros"+SL+"s"+SL+DEPLOY
 
 const SOLD_OUT=new Set(),LIVE_PRICE={},cart={};
 let EXISTING_RES=[],LANG="id";
-let EXISTING_RES=[],LANG="id";
+
 const BLACKOUT_DATES = [
   "2026-12-31", // Format: YYYY-MM-DD (Tahun-Bulan-Tanggal)
   "2027-01-01"
@@ -422,151 +422,80 @@ applyLang();syncSoldOut();syncReservations();
 </script>
 <script>
 (function(){
-  // === 1. BLACKOUT DATES (DECEMBER 31 + GOOGLE SHEET) ===
-  const MANUAL_BLACKOUTS = new Set(["2026-12-31"]);
-  const SHEET_BLACKOUTS = new Set();
-
-  function parseAnySheetDate(raw){
-    const s = String(raw || "").trim();
-    const gviz = s.match(/^Date\((\d{4}),\s*(\d{1,2}),\s*(\d{1,2})\)/);
-    if(gviz){
-      return gviz.at(1) + "-" + String(Number(gviz.at(2)) + 1).padStart(2, "0") + "-" + String(Number(gviz.at(3))).padStart(2, "0");
-    }
-    return normDateStr(s);
-  }
-
-  function isBlackout(dateStr){
-    const d = parseAnySheetDate(dateStr);
-    return Boolean(d && (MANUAL_BLACKOUTS.has(d) || SHEET_BLACKOUTS.has(d) || d.endsWith("-12-31")));
-  }
-
-  function enforceBlackoutUI(){
-    const dateInput = el("rDate");
-    const capWarn = el("resCapWarning");
-    if(!dateInput) return false;
-    const val = dateInput.value;
-    if(val && isBlackout(val)){
-      if(capWarn){
-        capWarn.style.display = "block";
-        capWarn.textContent = (LANG === "en")
-          ? "⚠️ " + val + " is closed / unavailable for reservations (Blackout Date)."
-          : "⚠️ Tanggal " + val + " tutup / tidak tersedia untuk reservasi (Blackout Date).";
-      }
-      if(el("resPayInfo")) el("resPayInfo").style.display = "none";
-      if(el("resLockedNotice")) el("resLockedNotice").style.display = "none";
-      if(el("rBtn")) el("rBtn").style.display = "none";
-      return true;
-    }
-    return false;
-  }
-
-  if(el("rDate")){
-    el("rDate").addEventListener("input", enforceBlackoutUI);
-    el("rDate").addEventListener("change", enforceBlackoutUI);
-  }
-
-  const prevUpdateResGate = window.updateResGate;
-  window.updateResGate = function(){
-    if(enforceBlackoutUI()) return;
-    if(prevUpdateResGate) prevUpdateResGate();
-  };
-
-  const prevBookTable = window.bookTable;
-  window.bookTable = async function(){
-    if(enforceBlackoutUI()){
-      alert(LANG === "en" ? "This date is blacked out." : "Tanggal ini tidak tersedia untuk reservasi.");
-      return;
-    }
-    if(prevBookTable) return prevBookTable();
-  };
-
-  window.pemudaResCallback = function(res){
-    try{
-      SHEET_BLACKOUTS.clear();
-      const rows = (res && res.table && res.table.rows) ? res.table.rows : new Array();
-      const parsed = new Array();
-      rows.forEach(r => {
-        const rawCells = (r && r.c) ? r.c : new Array();
-        const cells = rawCells.map(x => x && x.v != null ? String(x.v).trim() : "");
-        let date = "", time = "", area = "", status = "";
-        const isBlk = cells.some(v => /blackout|closed|tutup/i.test(v));
-        cells.forEach((v, idx) => {
-          if(!date && (/^Date\(\d{4},\s*\d{1,2},\s*\d{1,2}\)/.test(v) || /^\d{4}-\d{2}-\d{2}|^\d{1,2}\/\d{1,2}\/\d{4}/.test(v))){
-            if(isBlk || idx > 0) date = parseAnySheetDate(v);
-          } else if(!time && /^\d{1,2}:\d{2}/.test(v) && !v.includes("/")){
-            time = v;
-          } else if(!area && /(Indoor AC|Terrace|Room 3|VIP Room)/i.test(v)){
-            area = v;
-          } else if(!status && /^(Confirmed|Pending|Cancelled|Batal)$/i.test(v)){
-            status = v.toLowerCase();
-          }
-        });
-        if(isBlk && date) SHEET_BLACKOUTS.add(date);
-        else if(date && area && timeToMins(time) >= 0) parsed.push({ date, time, startMins: timeToMins(time), area, status });
-      });
-      EXISTING_RES = parsed;
-      updateResGate();
-    }catch(e){}
-  };
-  syncReservations();
-  updateResGate();
-
-  // === 2. REVIEW TAB & SOCIAL LINKS ===
   const IG_USER = "pemuda_cafeandeatery";
   const TT_USER = "christopherjack801";
   const GOOGLE_REVIEW_URL = "https://share.google/mo9LWvPgA5UTsBc0y";
+  const BLACKOUTS = new Set(["2026-12-31", "2027-01-01"]);
   let CURRENT_RATING = 0;
 
+  // 1. Blackout Date Blocker (Dec 31 + Jan 1 + Sheet)
+  function isBlockedDate(v){
+    const d = String(v || "").trim();
+    return Boolean(d && (BLACKOUTS.has(d) || d.endsWith("-12-31")));
+  }
+
+  function checkBlackout(){
+    const inp = el("rDate"), warn = el("resCapWarning");
+    if(!inp || !isBlockedDate(inp.value)) return false;
+    if(warn){
+      warn.style.display = "block";
+      warn.textContent = (LANG === "en")
+        ? "⚠️ " + inp.value + " is closed for reservations (Blackout Date)."
+        : "⚠️ Tanggal " + inp.value + " tutup untuk reservasi (Blackout Date).";
+    }
+    if(el("resPayInfo")) el("resPayInfo").style.display = "none";
+    if(el("resLockedNotice")) el("resLockedNotice").style.display = "none";
+    if(el("rBtn")) el("rBtn").style.display = "none";
+    return true;
+  }
+
+  if(el("rDate")){
+    el("rDate").addEventListener("input", checkBlackout);
+    el("rDate").addEventListener("change", checkBlackout);
+  }
+
+  const origGate = window.updateResGate;
+  window.updateResGate = function(){
+    if(checkBlackout()) return;
+    if(origGate) origGate();
+  };
+
+  const origBook = window.bookTable;
+  window.bookTable = async function(){
+    if(checkBlackout()) return alert("Tanggal ini tutup untuk reservasi.");
+    if(origBook) return origBook();
+  };
+
+  // 2. Review Tab + Social Share
   const nav = document.querySelector("header nav");
-  if(nav && !document.getElementById("t-rev")){
-    const btn = document.createElement("button");
-    btn.id = "t-rev";
-    btn.textContent = "Review";
-    btn.onclick = () => tab("rev");
-    nav.appendChild(btn);
+  if(nav && !el("t-rev")){
+    const b = document.createElement("button");
+    b.id = "t-rev"; b.textContent = "Review";
+    b.onclick = () => tab("rev");
+    nav.appendChild(b);
   }
 
   const main = document.querySelector("main");
-  if(main && !document.getElementById("s-rev")){
+  if(main && !el("s-rev")){
     const sec = document.createElement("div");
-    sec.id = "s-rev";
-    sec.className = "sec";
+    sec.id = "s-rev"; sec.className = "sec";
     sec.innerHTML = `
       <h3>Kritik, Saran &amp; Review</h3>
-      <div id="reviewBox" class="st-box" style="background:#fff;margin-top:4px">
+      <div class="st-box" style="background:#fff">
         <p style="margin:0 0 8px;font-size:12px;color:#52525b">Beri rating pengalaman Anda hari ini:</p>
         <div id="starRow" style="display:flex;gap:8px;font-size:28px;cursor:pointer;margin-bottom:8px">
-          <span onclick="setRating(1)">☆</span>
-          <span onclick="setRating(2)">☆</span>
-          <span onclick="setRating(3)">☆</span>
-          <span onclick="setRating(4)">☆</span>
-          <span onclick="setRating(5)">☆</span>
+          <span onclick="setRating(1)">☆</span><span onclick="setRating(2)">☆</span><span onclick="setRating(3)">☆</span><span onclick="setRating(4)">☆</span><span onclick="setRating(5)">☆</span>
         </div>
         <input id="revName" placeholder="Nama Anda (Opsional)">
         <textarea id="revText" rows="3" placeholder="Tulis komentar, saran, atau menu favorit Anda..."></textarea>
         <button id="revSendBtn" class="wa" onclick="submitReview()">Kirim Masukan via WhatsApp</button>
         <div id="socialShareBox" style="display:none;margin-top:10px;padding:12px;border-radius:10px;background:#ecfdf5;border:1px solid #10b981;text-align:center">
-          <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">
-            Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu kami dengan share review Anda:
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px">
-            <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
-              📍 Copy Teks &amp; Buka Google Review
-            </button>
-            <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
-              📸 Copy Teks &amp; Tag Instagram (@${IG_USER})
-            </button>
-            ${TT_USER ? `
-            <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px 14px;border-radius:8px;font-weight:700;font-size:13px;cursor:pointer;width:100%">
-              🎵 Copy Teks &amp; Buka TikTok (@${TT_USER})
-            </button>` : ""}
-          </div>
-          <div style="font-size:11px;color:#047857;margin-top:6px">
-            Teks otomatis ter-copy beserta tag akun, tinggal tempel (Paste)!
-          </div>
+          <div style="font-size:13px;font-weight:700;color:#065f46;margin-bottom:8px">Terima kasih atas rating ⭐ <span id="pickedStarCount">5</span>! Bantu share review Anda:</div>
+          <button onclick="copyAndGo('google')" style="background:#059669;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%;margin-bottom:6px">📍 Copy &amp; Google Review</button>
+          <button onclick="copyAndGo('ig')" style="background:#e1306c;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%;margin-bottom:6px">📸 Copy &amp; Instagram (@${IG_USER})</button>
+          <button onclick="copyAndGo('tt')" style="background:#18181b;color:#fff;border:0;padding:10px;border-radius:8px;font-weight:700;width:100%">🎵 Copy &amp; TikTok (@${TT_USER})</button>
         </div>
-      </div>
-    `;
+      </div>`;
     main.appendChild(sec);
   }
 
@@ -579,45 +508,28 @@ applyLang();syncSoldOut();syncReservations();
 
   window.setRating = function(n){
     CURRENT_RATING = n;
-    el("starRow").querySelectorAll("span").forEach((s,i)=>{
-      s.textContent = i < n ? "★" : "☆";
-      s.style.color = i < n ? "#f59e0b" : "#a1a1aa";
-    });
+    el("starRow").querySelectorAll("span").forEach((s,i)=>{ s.textContent = i < n ? "★" : "☆"; s.style.color = i < n ? "#f59e0b" : "#a1a1aa"; });
     el("socialShareBox").style.display = n >= 4 ? "block" : "none";
     if(n >= 4) el("pickedStarCount").textContent = n;
-    el("revSendBtn").textContent = n >= 4 ? "Kirim ke WA & Lanjut Review Publik" : "Kirim Masukan Langsung ke Manager (WA)";
   };
 
   window.submitReview = function(){
-    if(!CURRENT_RATING) return alert("Silakan pilih bintang 1–5 terlebih dahulu.");
-    const name = el("revName").value.trim() || "Tamu";
-    const text = el("revText").value.trim();
-    const tbl = el("tbl") ? el("tbl").value.trim() : "";
-    if(!text && CURRENT_RATING <= 3) return alert("Mohon tulis masukan Anda agar kami bisa segera memperbaikinya.");
-    const tag = CURRENT_RATING >= 4 ? "[PUBLIC REVIEW / POSITIVE]" : "[URGENT FEEDBACK — NEED FOLLOW UP]";
-    const msg = new Array(
-      tag,
-      "Rating: " + "⭐".repeat(CURRENT_RATING) + " (" + CURRENT_RATING + "/5)",
-      "Nama: " + name + (tbl ? " (" + tbl + ")" : ""),
-      text ? "Komentar: " + text : ""
-    ).filter(Boolean).join("\n");
+    if(!CURRENT_RATING) return alert("Pilih bintang 1–5 terlebih dahulu.");
+    const name = el("revName").value.trim() || "Tamu", text = el("revText").value.trim();
+    const msg = "Rating: " + CURRENT_RATING + "/5\nNama: " + name + (text ? "\nKomentar: " + text : "");
     window.open("https:" + SL + SL + "wa." + "me" + SL + Object.values(PHONES).at(0).n + "?text=" + encodeURIComponent(msg), "_blank");
   };
 
-  window.copyAndGo = function(platform){
-    const raw = el("revText") ? el("revText").value.trim() : "";
-    let copyText = raw;
-    let targetUrl = GOOGLE_REVIEW_URL;
-    if(platform === "ig"){
-      copyText = (raw ? raw + " " : "") + "@" + IG_USER;
-      targetUrl = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL;
-    } else if(platform === "tt" && TT_USER){
-      copyText = (raw ? raw + " " : "") + "@" + TT_USER;
-      targetUrl = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER;
-    }
-    if(copyText && navigator.clipboard) navigator.clipboard.writeText(copyText).catch(()=>{});
-    window.open(targetUrl, "_blank");
+  window.copyAndGo = function(p){
+    const raw = el("revText").value.trim();
+    let txt = raw, url = GOOGLE_REVIEW_URL;
+    if(p === "ig"){ txt = (raw ? raw + " " : "") + "@" + IG_USER; url = "https:" + SL + SL + "www." + "instagram.com" + SL + IG_USER + SL; }
+    if(p === "tt"){ txt = (raw ? raw + " " : "") + "@" + TT_USER; url = "https:" + SL + SL + "www." + "tiktok.com" + SL + "@" + TT_USER; }
+    if(txt && navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+    window.open(url, "_blank");
   };
+
+  updateResGate();
 })();
 </script>
 </body>
